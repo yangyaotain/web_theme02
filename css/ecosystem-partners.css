@@ -96,10 +96,16 @@ body:has(dialog.partner-dialog[open]) { overflow: hidden; }
 .partner-admin .zone-row-action { font-size: 13px; }
 .partner-admin .zone-row-action svg { width: 14px; height: 14px; }
 .partner-admin .partner-table-company { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.partner-table-company > div { min-width: 0; }
-.partner-table-company .partner-logo { width: 38px; height: 38px; font-size: 12px; }
+.partner-table-company > div { flex: 1; min-width: 0; }
+.partner-table-company .partner-logo {
+    flex: 0 0 88px;
+    width: 88px;
+    height: 38px;
+    background: var(--surface-elevated);
+    border-color: var(--border-subtle);
+    font-size: 12px;
+}
 .partner-table-company .partner-symbol-icon { font-size: 22px; }
-.partner-table-company .partner-logo.has-image { width: 88px; }
 .partner-admin .partner-table-state { white-space: nowrap; }
 .partner-admin-empty { margin: 0; padding: 40px 16px; text-align: center; color: var(--text-secondary); font-size: 13px; }
 .partner-status-tabs { display: flex; flex-wrap: wrap; gap: 20px; padding: 0 18px; border-bottom: 1px solid var(--border-subtle); }

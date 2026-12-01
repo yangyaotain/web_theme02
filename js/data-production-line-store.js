@@ -181,6 +181,45 @@
         }
     ];
 
+    defaults.push(
+        {
+            id: 'industrial-energy', status: 'draft', sort: 4,
+            updatedAt: '2026-11-22T03:20:00.000Z',
+            navIcon: { type: 'svg', name: 'factory' },
+            heroImg: 'images/production-line-governance.jpg', badge: '工业能耗分析',
+            heroTitle: '工业能耗数据产线',
+            heroSubtitle: '归集电表读数、生产班次和设备运行数据，支撑用能核算与异常分析。',
+            lead: '面向园区制造企业的用能管理需求，将电表、班次和设备运行信息按企业、车间及统计周期对齐，形成可核对的用能明细、分时汇总和异常记录，为日常节能管理提供数据基础。',
+            sections: [
+                { title: '用能数据接入', content: '按企业授权接入电表读数、设备台账与生产班次，统一计量单位、采集时间和设备编码，核对数据来源及缺失时段。' },
+                { title: '清洗与口径对齐', content: '处理重复读数、断点和异常值，维护电表与车间、设备的归属关系，按班次及统计周期计算用电量，并保留校验结果。' },
+                { title: '指标加工与交付', content: '输出分时用电、班次用能和设备运行关联指标，交付字段字典、质量报告及汇总数据。用能异常由企业业务人员结合生产情况复核。' },
+                { title: '应用场景', cards: [
+                    { type: 'icon', title: '班次能耗核算', desc: '对齐班次与电表时间，核对各车间分时用电情况。', visual: { type: 'icon', name: 'electric_meter' } },
+                    { type: 'icon', title: '设备用能分析', desc: '结合运行时长与停机记录定位异常用能时段。', visual: { type: 'icon', name: 'analytics' } }
+                ] }
+            ]
+        },
+        {
+            id: 'park-logistics', status: 'offline', sort: 5,
+            updatedAt: '2026-11-21T07:40:00.000Z',
+            navIcon: { type: 'svg', name: 'factory' },
+            heroImg: 'images/traffic-sensing.jpg', badge: '园区物流协同',
+            heroTitle: '园区物流数据产线',
+            heroSubtitle: '整合发货计划、运输节点和到货记录，形成运输时效与履约分析数据。',
+            lead: '面向园区制造与仓储企业的物流协作需求，围绕运单编号关联发货计划、运输节点及签收信息，统一状态和时间口径，支持业务团队核对运输进度、到货时效与异常处置结果。',
+            sections: [
+                { title: '运输数据归集', content: '按参与企业授权归集发货计划、运单与签收信息，确认运输节点定义、更新频率及数据使用范围。' },
+                { title: '运单关联与校验', content: '通过运单编号、企业编码和运输日期关联记录，核对重复节点、缺失时间及状态冲突，形成可追溯的问题明细。' },
+                { title: '时效指标加工', content: '按确认的统计口径计算发货、在途与到货时长，输出线路汇总、延误明细和履约分析结果，支持企业核对异常原因。' },
+                { title: '应用场景', cards: [
+                    { type: 'icon', title: '运输节点核对', desc: '按运单查看各节点时间，定位缺失或延迟更新的记录。', visual: { type: 'icon', name: 'local_shipping' } },
+                    { type: 'icon', title: '线路时效分析', desc: '按线路和统计周期汇总运输时长及到货情况。', visual: { type: 'icon', name: 'route' } }
+                ] }
+            ]
+        }
+    );
+
     function normalize(record) {
         const { name, summary, thumb, ...content } = record;
         return {

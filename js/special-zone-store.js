@@ -1004,7 +1004,28 @@
                 updatedAt: '2026-07-29 11:20:00',
                 updatedBy: '运营管理员'
             }
-        ].concat(makeScenarioZones());
+        ].concat(makeScenarioZones(), [
+            {
+                id: 'industrial-policy-corpus-zone', name: '产业政策语料专区',
+                subtitle: '汇聚产业政策文本与解析服务，支持政策检索和企业服务。',
+                introduction: '围绕产业扶持与企业经营场景，汇聚产业政策文本、企业经营知识语料和政策解析产品，支持政策条款检索、申报条件梳理及企业知识库建设。',
+                cover: 'images/hero-ai-longgang.jpg', navIcon: { type: 'svg', name: 'box' },
+                sort: 5, status: 'draft',
+                resourceIds: ['RES-CORPUS-002', 'RES-CORPUS-003'],
+                productIds: ['PROD-CORPUS-001', 'PROD-CORPUS-004'],
+                updatedAt: '2026-11-30 10:20:00', updatedBy: '运营管理员'
+            },
+            {
+                id: 'medical-service-zone', name: '医疗服务数据专区',
+                subtitle: '查看医疗机构、服务能力及资源配置分析数据。',
+                introduction: '汇聚医疗机构基础信息与服务能力统计数据，关联医疗资源检索和机构画像产品，为区域医疗资源查询、服务能力分析及供需评估提供数据支持。',
+                cover: 'images/space-hero-health.jpg', navIcon: { type: 'svg', name: 'box' },
+                sort: 6, status: 'offline',
+                resourceIds: ['RES-HEALTH-001', 'RES-HEALTH-002'],
+                productIds: ['PROD-HEALTH-001', 'PROD-HEALTH-002'],
+                updatedAt: '2026-11-28 15:40:00', updatedBy: '运营管理员'
+            }
+        ]);
     }
 
     function makeDefaultState() {

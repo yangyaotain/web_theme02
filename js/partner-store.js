@@ -11,10 +11,10 @@
     // Restore this module only on a real reload; navigation and new preview tabs share the current run.
     try {
         const reloaded = window.performance?.getEntriesByType('navigation')[0]?.type === 'reload';
-        if (reloaded || localStorage.getItem(demoKey) !== '5') {
+        if (reloaded || localStorage.getItem(demoKey) !== '6') {
             Object.keys(localStorage).filter(key => key.startsWith(prefix) || key.startsWith('partner-preview:'))
                 .forEach(key => localStorage.removeItem(key));
-            localStorage.setItem(demoKey, '5');
+            localStorage.setItem(demoKey, '6');
         }
     } catch {
         // Defaults remain readable if browser storage is unavailable.
@@ -116,6 +116,36 @@
                     { title: '人工智能产品', url: 'https://cecloud.com/product/artificial.html' }
                 ],
                 status: 'published', exampleContentVersion: 3, createdAt: '2026-11-20T01:00:00.000Z'
+            }, {
+                id: 'shuyuan', name: '深圳市数源数据科技有限公司', category: '数据服务',
+                creditCode: '91440300MA5G9P6D8X', contact: '张敏', phone: '13928476305',
+                logo: { type: 'icon', name: 'account_tree' },
+                subtitle: '面向制造企业提供数据标准梳理、质量校验与主数据治理服务。',
+                heroImg: 'images/production-line-governance.jpg', badge: '制造业数据治理',
+                heroTitle: '数源数据', heroSubtitle: '统一数据口径，让业务系统之间的数据可关联、可核对。',
+                lead: '数源数据围绕制造企业的物料、工单与设备台账开展数据治理，结合企业现有 ERP 和 MES 系统梳理字段标准、编码关系及质量规则，支持业务部门共同维护数据口径。',
+                sections: [
+                    { title: '业务定位', content: '面向制造企业的数据管理、生产运营与信息化团队，围绕跨系统字段不一致、物料重复和台账缺失等问题提供治理服务。', cards: [] },
+                    { title: '服务能力', content: '提供资源盘点、字段映射、编码对齐和质量规则配置。按批次记录问题明细、整改责任及复核结果，便于持续跟踪治理进展。', cards: [] },
+                    { title: '合作方向', content: '联合建设制造企业数据治理服务包，首期覆盖 ERP 物料、MES 工单及设备台账三类数据，形成标准字典、质量报告和整改清单。', cards: [] },
+                    { title: '实施与交付', content: '按数据盘点、规则确认、批次校验、整改复核组织交付。接入前确认企业授权范围、字段口径和交付边界，结果经业务负责人核对后归档。', cards: [] }
+                ],
+                status: 'draft', sort: 4, createdAt: '2026-11-27T01:30:00.000Z', updatedAt: '2026-11-30T03:20:00.000Z'
+            }, {
+                id: 'yuntu-logistics', name: '龙岗云途物流科技有限公司', category: '行业应用',
+                creditCode: '91440300MA5F9D6A2D', contact: '林悦', phone: '13480956372',
+                logo: { type: 'icon', name: 'local_shipping' },
+                subtitle: '围绕园区发货计划、运力协同与到货时效提供物流数据服务。',
+                heroImg: 'images/traffic-sensing.jpg', badge: '园区物流协同',
+                heroTitle: '云途物流科技', heroSubtitle: '连接发货计划与运输信息，支持园区物流协同。',
+                lead: '云途物流科技围绕园区企业的发货与运输协作需求，整理发货计划、可用运力及到货时效信息，为业务团队开展运力对接、线路分析和延误核对提供数据支持。',
+                sections: [
+                    { title: '业务定位', content: '服务园区制造企业、仓储企业与运输协作团队，关注运单字段统一、发货计划衔接和运输节点核对。', cards: [] },
+                    { title: '服务能力', content: '按授权范围归集发货计划、运力与到货节点信息，提供线路汇总、时效分析和异常跟踪，便于相关企业核对履约情况。', cards: [] },
+                    { title: '合作方向', content: '围绕平湖片区园区物流协同梳理运单字段、数据更新频率与授权方式，按企业业务范围配置可查看的数据和汇总口径。', cards: [] },
+                    { title: '交付与保障', content: '交付字段映射清单、运输节点对照表和时效分析报告。接入与数据使用按参与企业确认的授权范围执行，保留必要的处理记录。', cards: [] }
+                ],
+                status: 'offline', sort: 5, createdAt: '2026-11-22T08:15:00.000Z', updatedAt: '2026-11-28T07:40:00.000Z'
             }
         ],
         applications: [
@@ -323,6 +353,61 @@
         heroTitle: application.name, status: 'published', sort: index + 1,
         createdAt: '2026-11-26T02:00:00.000Z', updatedAt: '2026-11-26T02:00:00.000Z'
     }));
+
+    examples.partnerApps.push(
+        {
+            id: 'app-shuyuan-quality', name: '数源数据质量管家', partnerId: 'shuyuan', badge: '质量管理',
+            logo: { type: 'icon', name: 'fact_check' },
+            subtitle: '对物料、工单与设备台账执行质量校验，集中跟踪异常数据、整改进度和复核结果。',
+            heroImg: 'images/production-line-governance.jpg', heroTitle: '数源数据质量管家',
+            heroSubtitle: '从规则确认到整改复核，形成可追踪的数据质量闭环。',
+            lead: '面向制造企业的数据治理与业务运营团队，将完整性、唯一性和一致性规则应用于日常业务数据，按批次输出问题明细与质量汇总，支持业务负责人核对并推进整改。',
+            sections: [
+                section('产品定位与适用对象', '面向需要治理 ERP 物料、MES 工单及设备台账的企业。数据管理人员负责规则维护，业务负责人核对异常记录和整改结果。'),
+                section('核心功能', '围绕规则、校验批次和整改任务开展质量管理。', [
+                    capability('规则配置', '配置必填、重复、取值范围及跨字段一致性规则，明确适用表和字段。', 'rule'),
+                    capability('问题定位', '按批次查看命中规则、问题字段和业务编号，形成可分派的整改清单。', 'manage_search'),
+                    capability('整改复核', '记录整改责任人和处理说明，重新校验后核对问题是否消除。', 'task_alt')
+                ]),
+                section('业务特点', '按业务口径确认质量规则，保留每个校验批次的结果及处理记录。问题明细与汇总报告对应，支持从指标追溯到具体业务记录。'),
+                section('典型场景', '用于物料重复识别、工单关键字段缺失核对，以及设备台账编码与状态一致性检查。'),
+                section('接入流程', '先明确数据范围与校验口径，再开展批次验证和整改复核。', [
+                    step('确认范围', '核对数据授权、业务表、字段字典和质量负责人。'),
+                    step('配置并验证规则', '导入授权数据，配置规则并由业务人员确认命中结果。'),
+                    step('跟踪整改', '分派问题清单，记录整改说明并重新校验，核对质量报告。')
+                ]),
+                section('使用条件', '使用方需具备数据处理授权，提供字段字典和校验口径，并明确质量规则维护、问题整改及结果验收负责人。'),
+                { ...references([{ title: '数据研发治理技术参考（火山引擎）', url: 'https://docs.volcengine.com/docs/big-data-research-and-development-governance-suite/core-features-introduction?lang=zh' }]), title: '相关技术资料' }
+            ],
+            status: 'draft', sort: 6, createdAt: '2026-11-27T02:00:00.000Z', updatedAt: '2026-11-30T03:30:00.000Z'
+        },
+        {
+            id: 'app-shuyuan-master-data', name: '数源主数据协同', partnerId: 'shuyuan', badge: '主数据管理',
+            logo: { type: 'icon', name: 'schema' },
+            subtitle: '统一物料与设备编码，维护跨系统映射关系，支持主数据变更核对与同步协作。',
+            heroImg: 'images/rec-governance.jpg', heroTitle: '数源主数据协同',
+            heroSubtitle: '统一编码与字段定义，减少跨系统业务对账差异。',
+            lead: '围绕制造企业物料与设备主数据建立标准字典，维护 ERP、MES 及设备管理系统之间的编码映射。业务人员可以核对变更范围、同步结果及异常记录，持续保持基础数据口径一致。',
+            sections: [
+                section('产品定位与适用对象', '服务于多系统协作的制造企业，适用于物料编码重复、设备标识不一致或字段定义存在差异的主数据治理工作。'),
+                section('核心功能', '集中管理标准字典、映射关系与变更记录。', [
+                    capability('标准字典', '维护物料、设备等基础对象的字段定义、编码规则和可用值。', 'menu_book'),
+                    capability('编码映射', '记录来源系统与统一编码的对应关系，核对重复项及未匹配记录。', 'sync_alt'),
+                    capability('变更跟踪', '核对变更对象、涉及系统和同步结果，保留业务确认记录。', 'history')
+                ]),
+                section('业务特点', '按基础对象统一编码口径，保留来源系统的映射信息。主数据变更经业务负责人确认后同步，异常项单独跟踪处理。'),
+                section('典型场景', '适用于 ERP 与 MES 物料编码对齐、跨工厂设备标识统一，以及主数据变更后的业务系统同步核对。'),
+                section('接入流程', '按标准确认、映射核对和同步验收逐步接入。', [
+                    step('梳理标准', '确认基础对象、字段定义和编码维护职责。'),
+                    step('核对映射', '整理各系统编码，处理重复项及未匹配记录。'),
+                    step('同步并验收', '按确认范围同步主数据，核对同步结果和异常处理记录。')
+                ]),
+                section('使用条件', '需提供经授权的主数据清单及系统字段说明，明确编码维护人、变更确认人和系统同步方式；接入前确认访问权限与变更窗口。'),
+                { ...references([{ title: '数据研发治理技术参考（火山引擎）', url: 'https://docs.volcengine.com/docs/big-data-research-and-development-governance-suite/core-features-introduction?lang=zh' }]), title: '相关技术资料' }
+            ],
+            status: 'offline', sort: 7, createdAt: '2026-11-27T03:00:00.000Z', updatedAt: '2026-11-29T06:10:00.000Z'
+        }
+    );
 
     function listApplications() {
         let submitted = [];
