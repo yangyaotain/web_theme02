@@ -125,6 +125,12 @@ function loadProductionLineStore() {
     return window.DataProductionLineStore ? Promise.resolve() : loadNavAsset('js/data-production-line-store.js');
 }
 
+function loadSpaceStore() {
+    if (window.SpaceStore) return Promise.resolve();
+    return (window.SpaceExampleCatalog ? Promise.resolve() : loadNavAsset('js/space-example-data.js'))
+        .then(() => loadNavAsset('js/space-store.js'));
+}
+
 function loadLGUserMenuConfig(callback) {
     if (window.LG_USER_MENU_CONFIG) {
         callback(window.LG_USER_MENU_CONFIG);
@@ -177,7 +183,7 @@ class NavBar extends HTMLElement {
             .then(() => self._refreshPartnerMenu(), () => self._refreshPartnerMenu(true));
         loadProductionLineStore().then(() => self._refreshProductionLineMenu(), () => self._refreshProductionLineMenu(true));
         const iconsReady = window.NavigationIcon ? Promise.resolve() : loadNavAsset('js/navigation-icon.js');
-        iconsReady.catch(() => {}).then(() => loadLGUserMenuConfig(function () {
+        Promise.all([iconsReady.catch(() => {}), loadSpaceStore().catch(() => {})]).then(() => loadLGUserMenuConfig(function () {
             self._render();
             self._bindEvents();
         }));
@@ -190,6 +196,11 @@ class NavBar extends HTMLElement {
 
     // Shared by 数据聚合 and 我的空间.
     _getSpaceItems() {
+        if (window.SpaceStore) return window.SpaceStore.list().filter(space => space.status === 'online').map(space => ({
+            id: 'space-' + space.id, label: space.heroTitle,
+            href: 'data-space.html?space=' + encodeURIComponent(space.id),
+            navIcon: space.navIcon, description: space.heroSubtitle
+        }));
         return [
             { id: 'space-overview', label: '龙岗可信数据空间', href: 'data-space.html?space=overview', glyph: 'network', description: '连接数据供需双方，了解可信数据空间与跨主体数据协作。' },
             { id: 'space-language', label: '语言服务可信数据空间', href: 'data-space.html?space=language', glyph: 'chat', description: '面向语言服务场景的数据协作' },
@@ -275,6 +286,7 @@ class NavBar extends HTMLElement {
 
     _sections(all = false) {
         const spaces = this._getSpaceItems();
+        const mainSpace = spaces.find(space => space.id === 'space-overview');
         const catalogEntry = (label, page, glyph, types) => ({
             ...item(label, page, glyph),
             links: types.map(type => ({ label: type, href: catalogHref(page, type) }))
@@ -285,8 +297,8 @@ class NavBar extends HTMLElement {
                 groups: [
                     { key: 'authorization', title: '授权与可信流通', glyph: 'shield', items: [
                         item('公共数据授权运营', 'data-scenario.html', 'shield', '查阅公共数据目录与授权规则，再进入运营平台。'),
-                        { ...spaces[0], description: '了解跨机构数据流通，浏览空间内的资源与产品。' }
-                    ], topics: spaces.slice(1).map(space => ({ ...space, description: '' })) },
+                        ...(mainSpace ? [{ ...mainSpace, description: '了解跨机构数据流通，浏览空间内的资源与产品。' }] : [])
+                    ], topics: spaces.filter(space => space.id !== 'space-overview').map(space => ({ ...space, description: '' })) },
                     { key: 'catalog', title: '本平台数据目录', glyph: 'database', items: [
                         catalogEntry('数据资源', 'data-resources.html', 'database', resourceTypes),
                         catalogEntry('数据产品', 'data-products.html', 'box', productTypes)
@@ -952,6 +964,10 @@ a.dropdown-item.active { background: #F0FDF4; color: #20A565; font-weight: 600; 
         window.addEventListener('production-line-selection-change', () => this._refreshProductionLineMenu(), options);
         window.addEventListener('data-production-line-change', () => this._refreshProductionLineMenu(), options);
         window.addEventListener('special-zone-store-change', () => this._refreshScenarioMenu(), options);
+        window.addEventListener('trusted-space-change', () => {
+            this._render();
+            this._bindEvents();
+        }, options);
         window.addEventListener('pageshow', event => {
             if (!event.persisted) return;
             this._render();

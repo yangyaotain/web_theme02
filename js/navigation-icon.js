@@ -5,7 +5,13 @@
     const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
     const paths = {
         box: '<path d="m3 7 9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M8 5l9 4"/>',
-        factory: '<path d="M3 21V10l7 4V7l7 4V3h4v18zM7 18h1m4 0h1m4 0h1"/>'
+        factory: '<path d="M3 21V10l7 4V7l7 4V3h4v18zM7 18h1m4 0h1m4 0h1"/>',
+        network: '<circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="m10.5 7.5-4 8m7-8 4 8M8 18h8"/>',
+        chat: '<path d="M21 11a8 8 0 0 1-8 8H7l-4 3V11a9 9 0 0 1 18 0zM7 9h10M7 13h7"/>',
+        grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+        robot: '<rect x="5" y="7" width="14" height="13" rx="3"/><path d="M12 3v4M2 11v5m20-5v5M9 12h.01M15 12h.01M9 16h6"/>',
+        shield: '<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/>',
+        leaf: '<path d="M20 3c1 9-2 16-9 16a7 7 0 0 1-7-7C4 5 11 4 20 3zM3 21l12-12"/>'
     };
     // The retired configuration must never override content fields or partner Logos.
     try {
@@ -57,12 +63,21 @@
         const pickerRoot = root.querySelector('[data-navigation-picker]');
         const error = root.querySelector('[data-navigation-error]');
         function clearError() { error.textContent = ''; error.hidden = true; }
-        const pickerValue = value?.type === 'svg' ? { type: 'icon', name: value.name === 'factory' ? 'factory' : 'inventory_2' } : value;
+        // Keep the space artwork identical to its portal icon in the embedded picker.
+        const exactSvg = value?.type === 'svg' && !['box', 'factory'].includes(value.name);
+        pickerRoot.classList.toggle('has-svg-navigation-icon', exactSvg);
+        const pickerValue = exactSvg ? {
+            type: 'image',
+            src: 'data:image/svg+xml,' + encodeURIComponent(svg(value.name)
+                .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
+                .replace('currentColor', '#20a565'))
+        } : value?.type === 'svg' ? { type: 'icon', name: value.name === 'factory' ? 'factory' : 'inventory_2' } : value;
         const picker = window.ImageIconPicker.mount(pickerRoot, {
                 label, modalTitle: '选择图标', maxCount: 1, maxSizeMB: 1, allowReplace: true,
                 value: pickerValue,
                 onChange: values => {
                     value = normalize(values[0]);
+                    pickerRoot.classList.remove('has-svg-navigation-icon');
                     clearError();
                     options.onChange?.(value ? { ...value } : null);
                 },

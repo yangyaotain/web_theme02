@@ -128,28 +128,39 @@
         </div>
     </article>
 
+    <script src="js/space-example-data.js"></script>
+    <script src="js/space-store.js"></script>
     <script>
-    (function () {
-        var raw = localStorage.getItem('ds-preview-data');
-        if (!raw) return;
-        var d = JSON.parse(raw);
+    function renderSpacePreview() {
+        var params = new URLSearchParams(window.location.search);
+        var d = window.SpaceStore.getPreview(params.get('preview')) || window.SpaceStore.get(params.get('space'));
+        if (!d) {
+            document.querySelector('.article').innerHTML = '<div class="article-body"><h1 class="section-title">该空间预览已失效</h1><p class="section-content">请返回空间管理重新选择要预览的空间。</p><a class="space-tab" href="space-management.html">← 返回空间管理</a></div>';
+            return;
+        }
+        function escapeHtml(value) {
+            return String(value == null ? '' : value).replace(/[&<>"']/g, function (char) {
+                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char];
+            });
+        }
 
         if (d.heroImg) document.getElementById('pvHero').style.backgroundImage = "url('" + d.heroImg + "')";
         if (d.heroBadge) document.getElementById('pvBadge').textContent = d.heroBadge;
         if (d.heroTitle) document.getElementById('pvTitle').textContent = d.heroTitle;
         if (d.heroSubtitle) document.getElementById('pvSubtitle').textContent = d.heroSubtitle;
-        if (d.lead) document.getElementById('pvLead').textContent = d.lead;
+        document.getElementById('pvLead').textContent = d.lead || '';
+        document.getElementById('pvLead').hidden = !d.lead;
 
         document.title = '灵拓 · 数据聚合服务平台';
 
         var statsHtml = '';
         if (d.stats && d.stats.length) {
             d.stats.forEach(function (s) {
-                statsHtml += '<div class="stat-card"><div class="stat-number">' + s.value + '<span class="stat-unit">' + s.unit + '</span></div><div class="stat-label">' + s.label + '</div></div>';
+                statsHtml += '<div class="stat-card"><div class="stat-number">' + escapeHtml(s.value) + '<span class="stat-unit">' + escapeHtml(s.unit) + '</span></div><div class="stat-label">' + escapeHtml(s.label) + '</div></div>';
             });
         }
         document.getElementById('pvStats').innerHTML = statsHtml;
-        if (!statsHtml) document.getElementById('pvStats').style.display = 'none';
+        document.getElementById('pvStats').style.display = statsHtml ? '' : 'none';
 
         var secHtml = '';
         var featureIcons = [
@@ -162,17 +173,17 @@
         if (d.sections && d.sections.length) {
             d.sections.forEach(function (sec, i) {
                 secHtml += '<section class="article-section">';
-                secHtml += '<div class="section-header"><span class="section-number">' + (i + 1) + '</span><h2 class="section-title">' + sec.title + '</h2></div>';
+                secHtml += '<div class="section-header"><span class="section-number">' + (i + 1) + '</span><h2 class="section-title">' + escapeHtml(sec.title) + '</h2></div>';
                 if (sec.content) {
-                    secHtml += '<p class="section-content">' + sec.content + '</p>';
+                    secHtml += '<p class="section-content">' + escapeHtml(sec.content) + '</p>';
                 }
                 if (sec.features && sec.features.length) {
                     secHtml += '<div class="feature-grid">';
                     sec.features.forEach(function (f, fi) {
                         var media = f.img ?
-                            '<div class="feature-icon feature-image"><img src="' + f.img + '" alt="' + f.title + '"></div>' :
+                            '<div class="feature-icon feature-image"><img src="' + escapeHtml(f.img) + '" alt="' + escapeHtml(f.title) + '"></div>' :
                             '<div class="feature-icon">' + (featureIcons[fi % featureIcons.length]) + '</div>';
-                        secHtml += '<div class="feature-card">' + media + '<div><div class="feature-title">' + f.title + '</div><div class="feature-desc">' + f.desc + '</div></div></div>';
+                        secHtml += '<div class="feature-card">' + media + '<div><div class="feature-title">' + escapeHtml(f.title) + '</div><div class="feature-desc">' + escapeHtml(f.desc) + '</div></div></div>';
                     });
                     secHtml += '</div>';
                 }
@@ -181,7 +192,12 @@
         }
         document.getElementById('pvSections').innerHTML = secHtml;
 
-    })();
+    }
+    renderSpacePreview();
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) renderSpacePreview();
+    });
+    window.addEventListener('trusted-space-change', renderSpacePreview);
     </script>
 </body>
 </html>
