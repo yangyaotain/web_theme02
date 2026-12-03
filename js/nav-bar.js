@@ -202,7 +202,7 @@ class NavBar extends HTMLElement {
             navIcon: space.navIcon, description: space.heroSubtitle
         }));
         return [
-            { id: 'space-overview', label: '龙岗可信数据空间', href: 'data-space.html?space=overview', glyph: 'network', description: '连接数据供需双方，了解可信数据空间与跨主体数据协作。' },
+            { id: 'space-overview', label: '龙岗可信数据空间', href: 'data-space.html?space=overview', glyph: 'network', description: '以可信数据空间为基础，以数据交易为纽带，以数商培育为抓手，构建数据要素流通的完整生态闭环' },
             { id: 'space-language', label: '语言服务可信数据空间', href: 'data-space.html?space=language', glyph: 'chat', description: '面向语言服务场景的数据协作' },
             { id: 'space-city-governance', label: '城市治理可信数据空间', href: 'data-space.html?space=city-governance', glyph: 'grid', description: '连接城市治理领域的数据与应用' },
             { id: 'space-embodied', label: '具身智能可信数据空间', href: 'data-space.html?space=embodied', glyph: 'robot', description: '面向机器人与具身智能数据协作' },
@@ -296,8 +296,8 @@ class NavBar extends HTMLElement {
                 id: 'data', label: '数据聚合', glyph: 'database',
                 groups: [
                     { key: 'authorization', title: '授权与可信流通', glyph: 'shield', items: [
-                        item('公共数据授权运营', 'data-scenario.html', 'shield', '查阅公共数据目录与授权规则，再进入运营平台。'),
-                        ...(mainSpace ? [{ ...mainSpace, description: '了解跨机构数据流通，浏览空间内的资源与产品。' }] : [])
+                        item('公共数据授权运营', 'data-scenario.html', 'shield', '深化公共数据授权运营，推动数据要素高效流通；'),
+                        ...(mainSpace ? [mainSpace] : [])
                     ], topics: spaces.filter(space => space.id !== 'space-overview').map(space => ({ ...space, description: '' })) },
                     { key: 'catalog', title: '本平台数据目录', glyph: 'database', items: [
                         catalogEntry('数据资源', 'data-resources.html', 'database', resourceTypes),
@@ -437,7 +437,7 @@ class NavBar extends HTMLElement {
             <summary>龙岗公开目录收录的专题空间（${group.topics.length}）</summary>
             <div class="v2-entries">${group.topics.map(space => this._renderEntry(space, route)).join('')}</div>
         </details>` : '';
-        return `<section class="v2-group">
+        return `<section class="v2-group" data-nav-group="${escape(group.key)}">
             <h3>${navIcon(svgFallback(group.glyph), true)}${escape(group.title)}</h3>
             ${group.partnerMenu ? `<div class="v2-entries" data-partner-menu>${this._renderPartnerEntries(route)}</div>`
                 : group.scenarioMenu ? `<div class="v2-entries" data-scenario-menu>${this._renderScenarioEntries(group.items, route)}</div>`

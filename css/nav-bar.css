@@ -57,6 +57,7 @@ svg { width: 18px; height: 18px; flex-shrink: 0; }
 .v2-entry.has-no-icon { grid-template-columns: minmax(0, 1fr) 16px; }
 .v2-entry strong { display: block; color: var(--v2-ink); font-size: 14px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
 .v2-entry small { display: block; margin-top: 3px; color: var(--v2-muted); font-size: 12px; line-height: 1.65; overflow-wrap: anywhere; }
+.v2-group[data-nav-group="authorization"] > .v2-entries .v2-entry small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v2-partner-entry small { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .v2-entry-arrow { display: flex; padding-top: 4px; color: #a0b1a7; }
 .v2-entry-arrow svg { width: 15px; height: 15px; transition: transform 150ms ease; }
