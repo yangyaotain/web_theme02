@@ -83,7 +83,7 @@
                     <td><strong class="zone-admin-name" title="${escape(line.heroTitle)}">${escape(line.heroTitle)}</strong></td>
                     <td><span class="zone-admin-description" title="${escape(line.heroSubtitle)}">${escape(line.heroSubtitle)}</span></td>
                     <td><span class="zone-table-status ${line.status}">${statusLabels[line.status]}</span></td>
-                    <td><span class="zone-navigation-status${navigationIds.has(line.id) ? ' is-visible' : ''}">${navigationIds.has(line.id) ? '导航展示中' : line.status === 'published' ? '超出展示范围' : '—'}</span></td>
+                    <td><span class="zone-navigation-status${navigationIds.has(line.id) ? ' is-visible' : ''}">${navigationIds.has(line.id) ? '导航展示中' : '--'}</span></td>
                     <td>${formatDate(line.updatedAt)}</td>
                     <td><div class="zone-table-actions">
                         ${action(line, 'up', '上移', 'arrow_drop_up', matched[0].id === line.id)}

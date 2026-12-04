@@ -133,7 +133,7 @@
                     + '<td><strong class="zone-admin-number">' + (zone.productIds || []).length + '</strong> 项</td>'
                     + '<td><span class="zone-table-status ' + status.className + '">' + status.label + '</span></td>'
                     + '<td><span class="zone-navigation-status' + (navigationIds.has(zone.id) ? ' is-visible' : '') + '">'
-                    + (navigationIds.has(zone.id) ? '导航展示中' : zone.status === 'published' ? '超出展示范围' : '—') + '</span></td>'
+                    + (navigationIds.has(zone.id) ? '导航展示中' : '--') + '</span></td>'
                     + '<td>' + escapeHtml(zone.updatedAt || '—') + '</td>'
                     + '<td>' + escapeHtml(zone.updatedBy || '—') + '</td>'
                     + '<td><div class="zone-table-actions">'

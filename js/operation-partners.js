@@ -62,7 +62,7 @@
             </div></div></td>
             ${isPartnerApps ? `<td>${associationCell(record)}</td>` : ''}
             <td><span class="zone-table-status partner-table-state ${escape(record.status)}">${statusLabels[record.status]}</span></td>
-            <td><span class="zone-navigation-status${navigationIds.has(record.id) ? ' is-visible' : ''}">${navigationIds.has(record.id) ? '导航展示中' : isPublished ? '未在导航展示' : '—'}</span></td>
+            <td><span class="zone-navigation-status${navigationIds.has(record.id) ? ' is-visible' : ''}">${navigationIds.has(record.id) ? '导航展示中' : '--'}</span></td>
             <td>${escape(date(record.updatedAt || record.createdAt))}</td>
             <td><div class="zone-table-actions">
                 ${action('up', '上移', 'up', index === 0)}
