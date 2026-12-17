@@ -125,11 +125,11 @@
     ];
 
     var datasets = [
-        { id: 'assembly-tracks', name: '工业机器人装配轨迹数据集_V1.2.zip', bytes: 62710, modified: '2026-12-15', description: '记录机械臂装配过程中的动作阶段、末端坐标和夹爪状态。' },
-        { id: 'park-load', name: '园区分时用电负荷数据集_V2.1.zip', bytes: 80861, modified: '2026-12-13', description: '按 15 分钟汇总园区各计量点的平均负荷和用电量。' },
-        { id: 'part-silhouettes', name: '工业零件轮廓分类数据集_V1.0.zip', bytes: 804872, modified: '2026-12-11', description: '包含垫片、螺母和法兰的轮廓图像、类别标签及样本划分。' },
-        { id: 'delivery-time', name: '园区物流配送时效数据集_V1.3.zip', bytes: 39402, modified: '2026-12-09', description: '记录配送线路里程、承诺时长、实际时长及准时情况。' },
-        { id: 'service-intent', name: '园区服务中英双语意图分类数据集_V1.1.zip', bytes: 1445, modified: '2026-12-07', description: '收录访客登记、车辆通行等园区服务的中英文问句及意图标签。' }
+        { id: 'assembly-tracks', name: '工业机器人装配轨迹数据集_V1.2.zip', bytes: 62708, modified: '2026-12-15', description: '记录机械臂装配过程中的动作阶段、末端坐标和夹爪状态。' },
+        { id: 'park-load', name: '园区分时用电负荷数据集_V2.1.zip', bytes: 80858, modified: '2026-12-13', description: '按 15 分钟汇总园区各计量点的平均负荷和用电量。' },
+        { id: 'part-silhouettes', name: '工业零件轮廓分类数据集_V1.0.zip', bytes: 804869, modified: '2026-12-11', description: '包含垫片、螺母和法兰的轮廓图像、类别标签及样本划分。' },
+        { id: 'delivery-time', name: '园区物流配送时效数据集_V1.3.zip', bytes: 39400, modified: '2026-12-09', description: '记录配送线路里程、承诺时长、实际时长及准时情况。' },
+        { id: 'service-intent', name: '园区服务中英双语意图分类数据集_V1.1.zip', bytes: 1444, modified: '2026-12-07', description: '收录访客登记、车辆通行等园区服务的中英文问句及意图标签。' }
     ];
 
     var selectedServiceId = services[0].id;

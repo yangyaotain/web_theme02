@@ -74,7 +74,7 @@
                     ${line.badge ? `<span class="article-badge">${escape(line.badge)}</span>` : ''}
                     <h1 class="article-title">${escape(line.heroTitle || '数据生产线')}</h1>
                     ${line.heroSubtitle ? `<p class="article-subtitle">${escape(line.heroSubtitle)}</p>` : ''}
-                    ${isPreview ? '' : `<div class="hero-actions">
+                    ${isPreview || !line.entryUrl ? '' : `<div class="hero-actions">
                         <button type="button" class="enter-space-button" id="lineAction" aria-live="polite"></button>
                     </div>`}
                 </div>
@@ -123,7 +123,7 @@
     let selected;
 
     function updateAction() {
-        if (!selected) {
+        if (!selected?.entryUrl) {
             dialog.close();
             return;
         }
@@ -153,7 +153,7 @@
     }
 
     function handleAction() {
-        if (!selected) return;
+        if (!selected?.entryUrl) return;
         const { status, record } = access.state(selected.id);
         if (status === 'guest') {
             location.href = 'login.html?joinLine=' + encodeURIComponent(selected.id);
@@ -235,6 +235,6 @@
     const params = new URLSearchParams(location.search);
     if (params.get('apply') === '1' && selected) {
         try { history.replaceState(null, '', store.href(selected.id)); } catch { /* Local file navigation. */ }
-        if (['new', 'rejected', 'expired'].includes(access.state(selected.id).status)) handleAction();
+        if (selected.entryUrl && ['new', 'rejected', 'expired'].includes(access.state(selected.id).status)) handleAction();
     }
 })();

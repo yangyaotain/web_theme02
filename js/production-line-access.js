@@ -76,7 +76,7 @@
     function apply(lineId, { phone, start, end, purpose }) {
         const records = list();
         const line = published(lineId);
-        if (!line) throw new Error('该生产线已停止受理申请。');
+        if (!line?.entryUrl) throw new Error('该生产线已停止受理申请。');
         if (!['new', 'rejected', 'expired'].includes(state(lineId, records).status)) {
             throw new Error('登录或申请状态已变化，请返回生产线详情核对。');
         }
@@ -104,10 +104,9 @@
         persist(records);
     }
 
-    // The prototype identifies the third-party destination without opening a live system.
     function entry(id) {
-        return published(id) && state(id).status === 'approved'
-            ? 'production-line-entry.html?line=' + encodeURIComponent(id) : '';
+        const line = published(id);
+        return line?.entryUrl && state(id).status === 'approved' ? line.entryUrl : '';
     }
     function watch(update) {
         window.addEventListener('storage', event => {

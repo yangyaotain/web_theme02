@@ -17,6 +17,7 @@
     const defaults = [
         {
             id: "low-altitude",
+            entryUrl: "production-line-entry.html?line=low-altitude",
             updatedAt: "2026-11-25T02:30:00.000Z",
             heroImg: "images/production-line-lowalt.jpg",
             badge: "低空经济数据底座",
@@ -73,6 +74,7 @@
         },
         {
             id: "embodied",
+            entryUrl: "production-line-entry.html?line=embodied",
             updatedAt: "2026-11-24T07:20:00.000Z",
             heroImg: "images/production-line-robot.jpg",
             badge: "智能制造核心基础设施",
@@ -129,6 +131,7 @@
         },
         {
             id: "governance",
+            entryUrl: "production-line-entry.html?line=governance",
             updatedAt: "2026-11-23T01:45:00.000Z",
             heroImg: "images/production-line-governance.jpg",
             badge: "数据质量管理标杆",
@@ -188,12 +191,13 @@
     defaults.push(
         {
             id: 'quality-dataset', status: 'published', sort: 4,
+            entryUrl: 'production-line-entry.html?line=quality-dataset',
             updatedAt: '2026-11-22T09:30:00.000Z',
             navIcon: { type: 'svg', name: 'factory' },
             heroImg: 'images/production-line-llm.jpg', badge: '人工智能数据基础设施',
-            heroTitle: '综合数据生产线',
+            heroTitle: '综合数据产线',
             heroSubtitle: '面向人工智能模型训练与行业应用，提供数据采集、清洗、标注、质量评估及数据集构建全流程服务。',
-            lead: '综合数据生产线是数据工厂面向人工智能训练与评测提供的数据加工服务。业务专家、数据工程师和标注团队可在同一条生产线上共同定义样本标准、组织数据加工、核验交付质量，并根据模型表现持续完善数据集。',
+            lead: '综合数据产线是数据工厂面向人工智能训练与评测提供的数据加工服务。业务专家、数据工程师和标注团队可在同一条生产线上共同定义样本标准、组织数据加工、核验交付质量，并根据模型表现持续完善数据集。',
             sections: [
                 {
                     title: '数据集建设方法',
@@ -274,10 +278,25 @@
         }
     );
 
+    function resolveEntryUrl(value, id) {
+        const address = typeof value === 'string' ? value.trim() : '';
+        if (!address) return '';
+        // Keep the built-in handoff page usable in both file and HTTP previews.
+        if (id && address === 'production-line-entry.html?line=' + encodeURIComponent(id)) return address;
+        if (!/^https?:\/\/[^/\\?#]/i.test(address) || /[\s\\\u0000-\u001f]/.test(address)) return '';
+        try {
+            const url = new URL(address);
+            return url.hostname && !url.username && !url.password ? address : '';
+        } catch {
+            return '';
+        }
+    }
+
     function normalize(record) {
         const { name, summary, thumb, ...content } = record;
         return {
             ...content,
+            entryUrl: resolveEntryUrl(record.entryUrl, record.id),
             heroTitle: record.heroTitle?.trim() || name || '',
             heroSubtitle: record.heroSubtitle ?? summary ?? '',
             heroImg: imageSrc(record.heroImg) || imageSrc(thumb),
@@ -317,6 +336,9 @@
     }
 
     function save(fields, id) {
+        if (fields.entryUrl?.trim() && !resolveEntryUrl(fields.entryUrl, id)) {
+            throw new Error('请输入有效的 HTTP 或 HTTPS 生产线入口地址。');
+        }
         if (fields.status && !['draft', 'published', 'offline'].includes(fields.status)) throw new Error('发布状态无效。');
         const records = list();
         const index = records.findIndex(line => line.id === id);
@@ -379,6 +401,6 @@
         storageKey, previewKey, applicationsKey, normalize, list, listForPortal,
         defaultTitle: id => defaults.find(line => line.id === id)?.heroTitle,
         listForNavigation: () => listForPortal().slice(0, 5),
-        save, remove, setStatus, move, href, imageSrc
+        save, remove, setStatus, move, href, imageSrc, resolveEntryUrl
     };
 })();
