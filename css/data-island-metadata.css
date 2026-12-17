@@ -93,6 +93,7 @@
 .metadata-search button:hover { color: var(--forest-green); }
 
 .metadata-tree { display: grid; gap: 4px; }
+.metadata-tree [hidden] { display: none !important; }
 .metadata-tree-group { display: grid; gap: 2px; }
 .metadata-tree-group.collapsed > .metadata-tree-children { display: none; }
 .metadata-tree-row {
@@ -294,6 +295,14 @@
 .metadata-table td:last-child { text-align: right; overflow: visible; }
 .metadata-table .file-name-cell { display: flex; align-items: center; gap: 7px; color: #52635c; }
 .metadata-table .file-name-cell .material-symbols-rounded { color: #40cd83; font-size: 18px; }
+.metadata-dataset-table { min-width: 640px; }
+.metadata-dataset-table th, .metadata-dataset-table td { padding-inline: 6px; }
+.metadata-dataset-table td:first-child,
+.metadata-dataset-table td:nth-child(5) { white-space: normal; overflow-wrap: anywhere; padding-block: 10px; }
+.metadata-dataset-table .file-name-cell .material-symbols-rounded { flex: none; }
+.metadata-dataset-table th:last-child, .metadata-dataset-table td:last-child { position: sticky; right: 0; }
+.metadata-dataset-table td:last-child { background: #fff; }
+.metadata-dataset-table tbody tr:hover td { background: #f7fbf9; }
 .metadata-sort {
     display: inline-flex;
     align-items: center;

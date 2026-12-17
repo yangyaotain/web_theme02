@@ -891,6 +891,7 @@ a.dropdown-item.active { background: #F0FDF4; color: #20A565; font-weight: 600; 
         const logout = shadow.getElementById('logoutBtn');
         if (logout) logout.addEventListener('click', () => {
             try { localStorage.removeItem('lgk_logged_in'); } catch (error) { /* Keep the existing guest fallback. */ }
+            window.dispatchEvent(new Event('portal-logout'));
             this._closeMobile();
             this._render();
             this._bindEvents();

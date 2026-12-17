@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生产线审核 · 运营中心</title>
+    <link rel="icon" href="images/favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/admin-common.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/operation-audit-detail.css">
+    <link rel="stylesheet" href="css/production-line-audit.css">
+</head>
+<body>
+    <div data-admin-topbar data-active="operation"></div>
+    <div class="admin-layout">
+        <aside class="admin-sidebar" data-operation-sidebar></aside>
+        <main class="admin-content line-audit">
+            <section id="auditList" hidden>
+                <div class="content-tabs">
+                    <button class="content-tab" data-tab="pending">待审批</button>
+                    <button class="content-tab" data-tab="done">已审批</button>
+                </div>
+                <form class="filter-bar" id="auditFilters">
+                    <input class="filter-input" type="search" name="q" placeholder="申请主体 / 申请人" aria-label="申请主体或申请人" maxlength="100">
+                    <select class="filter-select" name="line" aria-label="申请生产线"></select>
+                    <div class="line-search" hidden>
+                        <input class="filter-input" type="search" id="searchLines" placeholder="搜索申请生产线" aria-label="搜索申请生产线" autocomplete="off">
+                        <div id="lineChoices" hidden></div>
+                    </div>
+                    <label class="audit-dates">申请时间
+                        <input class="filter-date" name="from" type="date" aria-label="申请开始日期">
+                        至
+                        <input class="filter-date" name="to" type="date" aria-label="申请结束日期">
+                    </label>
+                    <select class="filter-select" name="result" aria-label="审批结果">
+                        <option value="">审批结果</option><option value="approved">同意</option><option value="rejected">拒绝</option>
+                    </select>
+                    <button class="btn btn-primary" type="submit"><span class="material-symbols-outlined" aria-hidden="true">search</span>查询</button>
+                    <button class="btn btn-outline" id="resetFilters" type="button"><span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>重置</button>
+                </form>
+                <div class="audit-card">
+                    <div class="audit-table-wrap">
+                        <table class="data-table">
+                            <thead id="auditHead"></thead>
+                            <tbody id="auditRows"></tbody>
+                        </table>
+                    </div>
+                    <nav class="pagination-bar" id="auditPages" aria-label="审核列表分页"></nav>
+                </div>
+            </section>
+            <div class="page-wrap" id="auditDetail" hidden>
+                <a class="back-link" id="auditBack" href="operation-production-line-audit.html">
+                    <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>审核详情
+                </a>
+                <div id="missingRequest" class="info-card" hidden>
+                    <p>该申请记录已不存在，请返回生产线审核列表。</p>
+                    <a class="btn btn-outline" href="operation-production-line-audit.html"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>返回列表</a>
+                </div>
+                <div class="detail-layout" id="auditLayout">
+                    <div class="detail-left">
+                        <section class="info-card">
+                            <h2 class="section-title">生产线申请信息</h2>
+                            <div class="section-body">
+                                <h3 class="member-summary-name" id="applicantCompany"></h3>
+                                <div class="summary-fields" id="requestInfo"></div>
+                            </div>
+                        </section>
+                        <section class="info-card">
+                            <h2 class="section-title">认证信息详情</h2>
+                            <div class="section-body">
+                                <h3 class="detail-subtitle">机构基本信息</h3>
+                                <div class="field-left" id="companyInfo"></div>
+                                <h3 class="detail-subtitle">申请人信息</h3>
+                                <div class="field-left" id="applicantInfo"></div>
+                            </div>
+                        </section>
+                    </div>
+                    <aside class="audit-panel">
+                        <form class="audit-form" id="auditForm">
+                            <div class="radio-group">
+                                <label class="radio-item"><input type="radio" name="decision" value="approved" checked><span class="radio-dot"></span>同意</label>
+                                <label class="radio-item"><input type="radio" name="decision" value="rejected"><span class="radio-dot"></span>拒绝</label>
+                            </div>
+                            <textarea class="audit-textarea" name="opinion" aria-label="审批意见" placeholder="请输入审批意见" maxlength="200"></textarea>
+                            <div class="char-count" id="opinionCount">0/200</div>
+                            <p id="reviewError" role="alert"></p>
+                            <button class="submit-btn" type="submit"><span class="material-symbols-outlined" aria-hidden="true">send</span>提交</button>
+                        </form>
+                        <section class="flow-section">
+                            <div class="flow-header">
+                                <h3 class="flow-title">流程动态</h3>
+                                <span class="flow-status"><span class="flow-status-dot"></span><span id="flowStatus"></span></span>
+                                <button type="button" class="flow-open-btn" id="openChart" title="查看流程图"><span class="material-symbols-outlined" aria-hidden="true">account_tree</span>流程图</button>
+                            </div>
+                            <div id="flowSteps"></div>
+                        </section>
+                    </aside>
+                </div>
+            </div>
+        </main>
+    </div>
+    <dialog id="flowChart" aria-labelledby="flowTitle">
+        <div class="flow-modal-box">
+            <div class="flow-modal-hd">
+                <h2 class="flow-modal-title" id="flowTitle">生产线加入申请审核</h2>
+                <form method="dialog"><button class="flow-modal-close" aria-label="关闭"><span class="material-symbols-outlined">close</span></button></form>
+            </div>
+            <div class="flow-modal-bd">
+                <div class="flow-canvas">
+                    <div class="flow-diagram">
+                        <div class="flow-node-task">提交申请</div><div class="flow-line-solid"></div>
+                        <div class="flow-node-task" id="reviewNode"></div><div class="flow-line-solid"></div>
+                        <div class="flow-node-end" title="结束"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </dialog>
+    <script src="js/admin-topbar.js"></script>
+    <script src="js/operation-sidebar.js"></script>
+    <script src="js/global-dialog.js"></script>
+    <script src="js/data-production-line-store.js"></script>
+    <script src="js/production-line-access.js"></script>
+    <script src="js/production-line-audit.js"></script>
+</body>
+</html>

@@ -400,6 +400,76 @@
             cursor: pointer;
             font-weight: 600;
         }
+        .op-links [data-confirm-delivery] { display: inline-flex; align-items: center; gap: 2px; }
+        .op-links [data-confirm-delivery] .material-symbols-rounded { font-size: 16px; }
+        .op-links [data-confirm-delivery]:hover { color: var(--forest-green-600); }
+        .task-empty { padding: 44px 12px; text-align: center; color: #899691; font-size: 14px; }
+        body:has(.delivery-drawer[open]) { overflow: hidden; }
+        .delivery-drawer:not([open]) { display: none; }
+        .delivery-drawer {
+            position: fixed;
+            inset: 8px 8px 8px auto;
+            margin: 0;
+            width: calc(100vw - 234px);
+            height: calc(100vh - 16px);
+            max-height: none;
+            border: 0;
+            border-radius: 10px;
+            color: inherit;
+            font-size: 14px;
+        }
+        .delivery-drawer::backdrop { background: rgba(47, 72, 94, .10); }
+        .delivery-drawer .metadata-drawer-head { padding-left: 16px; gap: 2px; }
+        .delivery-drawer .metadata-close:hover { color: var(--forest-green); }
+        .delivery-drawer .metadata-drawer-foot { box-shadow: 0 -2px 8px rgba(39,52,48,.04); }
+        .delivery-drawer .metadata-drawer-foot button { font-size: 13px; }
+        .delivery-field {
+            display: grid;
+            grid-template-columns: 102px minmax(0, 328px);
+            align-items: start;
+            color: #5c6b66;
+        }
+        .delivery-field + .delivery-field { margin-top: 18px; }
+        .delivery-field label { line-height: 34px; white-space: nowrap; }
+        .delivery-field .storage-trigger { padding-right: 38px; outline: none; text-overflow: ellipsis; }
+        .delivery-field select:disabled {
+            appearance: none;
+            background: #e3eae7;
+            color: #96a49e;
+            border-color: #e3eae7;
+            opacity: 1;
+            cursor: not-allowed;
+        }
+        .delivery-field .storage-trigger::placeholder { color: #a7b1ad; }
+        .delivery-field .storage-trigger:focus { border-color: var(--forest-green); cursor: text; }
+        .delivery-field .storage-trigger[aria-invalid="true"] { border-color: #e45d5d; }
+        .delivery-field .field-icon, .delivery-clear {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 36px;
+            height: 34px;
+            line-height: 34px;
+            text-align: center;
+            color: #899691;
+            pointer-events: none;
+        }
+        .delivery-clear { border: 0; background: transparent; cursor: pointer; pointer-events: auto; }
+        .delivery-clear:hover { color: var(--forest-green); }
+        .delivery-field .storage-popover { top: 39px; max-height: min(260px, 100vh - 275px); }
+        .delivery-field .storage-tree-row {
+            width: 100%;
+            border: 0;
+            background: transparent;
+            text-align: left;
+            color: #899691;
+            min-height: 36px;
+        }
+        .delivery-field .storage-tree-row.leaf { color: #5f6e69; }
+        .delivery-field .storage-tree-row.selected { color: var(--forest-green); background: #eaf8f0; }
+        .delivery-field .storage-tree-row:hover { background: #f1faf5; color: var(--forest-green); }
+        .delivery-field .service-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .delivery-error { margin-top: 4px; font-size: 12px; color: #d74d4d; }
         .pagination {
             display: flex;
             align-items: center;
@@ -1440,21 +1510,25 @@
                         <section class="metadata-tree-group" data-metadata-group="public">
                             <div class="metadata-tree-row group-row" data-metadata-group-toggle>
                                 <span class="material-symbols-rounded tree-arrow" aria-hidden="true">expand_more</span>
-                                <span>公共</span>
+                                <span data-metadata-group-name>公共</span>
                             </div>
                             <div class="metadata-tree-children">
                                 <button class="metadata-tree-item active" type="button" data-metadata-node="storage" data-search-name="default-oss 对象存储">
                                     <span class="material-symbols-rounded" aria-hidden="true">folder_open</span><span class="tree-label">default-oss</span>
                                 </button>
+                                <button class="metadata-tree-item" type="button" data-metadata-node="datasets">
+                                    <span class="material-symbols-rounded" aria-hidden="true">dataset</span><span class="tree-label">综合数据生产线</span>
+                                </button>
                                 <section class="metadata-tree-group" data-metadata-group="api">
                                     <div class="metadata-tree-row group-row" data-metadata-group-toggle>
                                         <span class="material-symbols-rounded tree-arrow" aria-hidden="true">expand_more</span>
-                                        <span>服务平台API</span>
+                                        <span data-metadata-group-name>服务平台API</span>
                                     </div>
                                     <div class="metadata-tree-children" data-metadata-service-tree></div>
                                 </section>
                             </div>
                         </section>
+                        <div class="metadata-empty-content" data-metadata-no-results hidden>未找到匹配的目录或资源</div>
                     </div>
                 </aside>
 
@@ -1497,6 +1571,28 @@
                                 <button type="button" aria-label="下一页"><span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></button>
                                 <select aria-label="每页条数"><option>10 条/页</option></select>
                                 <span>前往</span><input type="text" aria-label="前往页码">
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="metadata-detail-panel" data-metadata-panel="datasets" hidden>
+                        <header class="metadata-resource-head">
+                            <div class="metadata-resource-title">
+                                <span class="resource-icon"><span class="material-symbols-rounded" aria-hidden="true">dataset</span></span>
+                                <strong>综合数据生产线</strong>
+                            </div>
+                        </header>
+                        <div class="metadata-detail-body">
+                            <div class="metadata-storage-summary">
+                                <div>数据来源<strong>综合数据生产线</strong></div>
+                                <div>数据集数量<strong data-dataset-count></strong></div>
+                            </div>
+                            <div class="metadata-table-wrap">
+                                <table class="metadata-table metadata-dataset-table" aria-label="综合数据生产线数据集列表">
+                                    <colgroup><col style="width:30%"><col style="width:12%"><col style="width:8%"><col style="width:15%"><col style="width:25%"><col style="width:10%"></colgroup>
+                                    <thead><tr><th>文件名</th><th>大小</th><th>格式</th><th>修改日期</th><th>描述</th><th>操作</th></tr></thead>
+                                    <tbody data-dataset-body></tbody>
+                                </table>
                             </div>
                         </div>
                     </section>
@@ -1876,10 +1972,10 @@
             <section class="island-view" data-island-view="delivery" hidden>
             <h1 class="page-title">交付任务管理</h1>
             <div class="task-tabs" role="tablist" aria-label="交付任务状态">
-                <button class="task-tab active" type="button" data-tab="all">全部(6)</button>
-                <button class="task-tab" type="button" data-tab="pending">未开始交付 (1)</button>
-                <button class="task-tab" type="button" data-tab="doing">交付中(3)</button>
-                <button class="task-tab" type="button" data-tab="done">交付完成(2)</button>
+                <button class="task-tab active" type="button" data-tab="all">全部(<span>6</span>)</button>
+                <button class="task-tab" type="button" data-tab="pending">未开始交付 (<span>1</span>)</button>
+                <button class="task-tab" type="button" data-tab="doing">交付中(<span>3</span>)</button>
+                <button class="task-tab" type="button" data-tab="done">交付完成(<span>2</span>)</button>
             </div>
 
             <section class="toolbar">
@@ -1976,13 +2072,13 @@
                             <td>02026061710092718100000...</td>
                             <td>龙岗数据开发资...</td>
                             <td>数据资源</td>
-                            <td>API传输</td>
+                            <td data-delivery-method>API传输</td>
                             <td>深圳市龙岗区数智产业发展有限公司</td>
-                            <td>2026-06-23 11:36</td>
+                            <td data-delivery-updated>2026-06-23 11:36</td>
                             <td>2026-06-17 10:30</td>
-                            <td>未开始交付</td>
+                            <td data-delivery-stage>未开始交付</td>
                             <td><span class="status-dot">等待供方确认交付物</span></td>
-                            <td><span class="op-links"><button type="button">确认</button><button type="button">详情</button></span></td>
+                            <td><span class="op-links"><button type="button" data-confirm-delivery aria-haspopup="dialog"><span class="material-symbols-rounded" aria-hidden="true">check</span>确认</button><button type="button">详情</button></span></td>
                         </tr>
                         <tr class="selected" data-status="done">
                             <td>02026060414490333500000...</td>
@@ -2027,8 +2123,9 @@
                 </table>
             </div>
 
+            <div class="task-empty" data-task-empty hidden role="status">暂无交付任务</div>
             <div class="pagination">
-                <span>共 6 条</span>
+                <span data-task-total>共 6 条</span>
                 <button class="page-arrow" type="button" aria-label="上一页"><svg viewBox="0 0 24 24"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg></button>
                 <span class="page-current">1</span>
                 <button class="page-arrow" type="button" aria-label="下一页"><svg viewBox="0 0 24 24"><path d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg></button>
@@ -2039,6 +2136,37 @@
             </section>
         </main>
     </div>
+
+    <dialog class="metadata-drawer delivery-drawer" aria-labelledby="deliveryTitle" data-delivery-drawer>
+        <header class="metadata-drawer-head">
+            <button class="metadata-close" type="button" data-close-delivery aria-label="关闭配置交付信息"><span class="material-symbols-rounded" aria-hidden="true">close</span></button>
+            <span id="deliveryTitle">配置交付信息</span>
+        </header>
+        <div class="metadata-drawer-body">
+            <div class="delivery-field">
+                <label for="deliveryMethod"><span class="required-star">*</span>交付方式</label>
+                <div class="storage-picker">
+                    <select class="storage-trigger" id="deliveryMethod" required disabled><option></option></select>
+                    <span class="material-symbols-rounded field-icon" aria-hidden="true">expand_more</span>
+                </div>
+            </div>
+            <div class="delivery-field">
+                <label for="deliveryApi"><span class="required-star">*</span>选择API接口</label>
+                <div class="storage-picker" data-delivery-picker>
+                    <input class="storage-trigger" id="deliveryApi" type="text" role="combobox" placeholder="请选择" autocomplete="off" autofocus required
+                           aria-haspopup="tree" aria-expanded="false" aria-controls="deliveryApiTree" aria-autocomplete="list" aria-describedby="deliveryApiError">
+                    <span class="material-symbols-rounded field-icon" data-delivery-icon aria-hidden="true">expand_more</span>
+                    <button type="button" class="delivery-clear" aria-label="清空已选接口" hidden><span class="material-symbols-rounded" aria-hidden="true">cancel</span></button>
+                    <div class="storage-popover" id="deliveryApiTree" role="tree" aria-label="元数据目录"></div>
+                    <div class="delivery-error" id="deliveryApiError" role="alert" hidden>请选择API接口</div>
+                </div>
+            </div>
+        </div>
+        <footer class="metadata-drawer-foot">
+            <button class="metadata-secondary-button" type="button" data-close-delivery><span class="material-symbols-rounded" aria-hidden="true">close</span>取消</button>
+            <button class="metadata-primary-button" type="button" data-save-delivery><span class="material-symbols-rounded" aria-hidden="true">check</span>确定</button>
+        </footer>
+    </dialog>
 
     <div class="upload-mask" data-upload-mask aria-hidden="true">
         <section class="upload-modal" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
@@ -2170,11 +2298,15 @@
 
             function applyFilter() {
                 var keyword = (searchInput.value || '').trim();
+                var visible = 0;
                 rows.forEach(function (row) {
                     var matchStatus = activeStatus === 'all' || row.dataset.status === activeStatus;
                     var matchKeyword = !keyword || row.textContent.indexOf(keyword) >= 0;
                     row.style.display = matchStatus && matchKeyword ? '' : 'none';
+                    if (matchStatus && matchKeyword) visible++;
                 });
+                document.querySelector('[data-task-total]').textContent = '共 ' + visible + ' 条';
+                document.querySelector('[data-task-empty]').hidden = visible > 0;
             }
 
             filterToggle.addEventListener('click', function () {
@@ -2196,6 +2328,154 @@
                     applyFilter();
                 });
             });
+
+            function initDeliveryDrawer() {
+                var drawer = document.querySelector('[data-delivery-drawer]');
+                var picker = drawer.querySelector('[data-delivery-picker]');
+                var input = drawer.querySelector('#deliveryApi');
+                var icon = picker.querySelector('[data-delivery-icon]');
+                var clear = picker.querySelector('.delivery-clear');
+                var tree = picker.querySelector('#deliveryApiTree');
+                var error = picker.querySelector('#deliveryApiError');
+                var task = null;
+                var selected = null;
+
+                function renderDirectory() {
+                    var directory = window.dataIsland.getApiDirectory(input.value);
+                    var escapeHTML = window.dataIsland.escapeHTML;
+                    if (!directory.items.length) {
+                        tree.innerHTML = '<div class="storage-empty" role="status">暂无匹配的API接口</div>';
+                        return;
+                    }
+                    var html = directory.items.map(function (item) {
+                        var active = Boolean(selected && selected.id === item.id);
+                        return '<button type="button" role="treeitem" class="storage-tree-row leaf' + (active ? ' selected' : '') +
+                            '" data-api-id="' + escapeHTML(item.id) + '" aria-selected="' + active + '" title="' + escapeHTML(item.name) + '">' +
+                            '<span class="material-symbols-rounded node-icon" aria-hidden="true">link</span>' +
+                            '<span class="service-label">' + escapeHTML(item.name) + '</span></button>';
+                    }).join('');
+                    directory.path.reverse().forEach(function (name) {
+                        html = '<div class="storage-node"><button type="button" class="storage-tree-row" role="treeitem" aria-expanded="true">' +
+                            '<span class="material-symbols-rounded toggle-icon" aria-hidden="true">expand_more</span>' +
+                            escapeHTML(name) + '</button><div class="storage-children" role="group">' + html + '</div></div>';
+                    });
+                    tree.innerHTML = html;
+                    tree.scrollTop = 0;
+                }
+
+                function showError(invalid) {
+                    error.hidden = !invalid;
+                    input.setAttribute('aria-invalid', String(invalid));
+                }
+
+                function setPicker(open, keepInput) {
+                    picker.classList.toggle('open', open);
+                    input.setAttribute('aria-expanded', String(open));
+                    if (!keepInput) input.value = !open && selected ? selected.name : '';
+                    input.placeholder = open && selected ? selected.name : '请选择';
+                    clear.hidden = open || !selected;
+                    icon.textContent = open ? 'search' : selected ? '' : 'expand_more';
+                    if (open) {
+                        showError(false);
+                        renderDirectory();
+                    }
+                }
+
+                document.querySelectorAll('[data-confirm-delivery]').forEach(function (button) {
+                    button.addEventListener('click', function () {
+                        task = button.closest('tr');
+                        drawer.querySelector('#deliveryMethod option').textContent = task.querySelector('[data-delivery-method]').textContent;
+                        selected = null;
+                        showError(false);
+                        setPicker(false);
+                        drawer.showModal();
+                    });
+                });
+                drawer.querySelectorAll('[data-close-delivery]').forEach(function (button) {
+                    button.addEventListener('click', function () { drawer.close(); });
+                });
+                drawer.addEventListener('cancel', function (event) {
+                    if (!picker.classList.contains('open')) return;
+                    event.preventDefault();
+                    setPicker(false);
+                    input.focus();
+                });
+                function dismissPicker(event) {
+                    if (!picker.contains(event.target) && picker.classList.contains('open')) setPicker(false);
+                }
+                drawer.addEventListener('pointerdown', dismissPicker);
+                drawer.addEventListener('focusin', dismissPicker);
+                input.addEventListener('click', function () {
+                    if (!picker.classList.contains('open')) setPicker(true);
+                });
+                input.addEventListener('input', function () {
+                    selected = null;
+                    setPicker(true, true);
+                });
+                clear.addEventListener('click', function () {
+                    selected = null;
+                    setPicker(false);
+                    input.focus();
+                });
+                tree.addEventListener('click', function (event) {
+                    var node = event.target.closest('[role="treeitem"]');
+                    if (!node) return;
+                    if (!node.dataset.apiId) {
+                        var collapsed = node.parentElement.classList.toggle('collapsed');
+                        node.setAttribute('aria-expanded', String(!collapsed));
+                        return;
+                    }
+                    selected = { id: node.dataset.apiId, name: node.title };
+                    setPicker(false);
+                    input.focus();
+                });
+                picker.addEventListener('keydown', function (event) {
+                    if (event.isComposing || event.target === clear) return;
+                    var enter = event.target === input && event.key === 'Enter';
+                    if (!enter && event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+                    event.preventDefault();
+                    if (!picker.classList.contains('open')) setPicker(true);
+                    var nodes = Array.from(tree.querySelectorAll('[role="treeitem"]')).filter(function (node) {
+                        return !node.closest('.collapsed > .storage-children');
+                    });
+                    if (!nodes.length) return;
+                    var index = nodes.indexOf(event.target);
+                    if (index < 0) {
+                        var first = tree.querySelector('.selected') || tree.querySelector('.leaf');
+                        index = Math.max(0, nodes.indexOf(first));
+                    } else {
+                        index = (index + (event.key === 'ArrowUp' ? -1 : 1) + nodes.length) % nodes.length;
+                    }
+                    nodes[index].focus();
+                });
+
+                drawer.querySelector('[data-save-delivery]').addEventListener('click', function () {
+                    if (!task || task.dataset.status !== 'pending') return;
+                    if (!selected || !window.dataIsland.getApiDirectory().items.some(function (item) { return item.id === selected.id; })) {
+                        selected = null;
+                        setPicker(false);
+                        showError(true);
+                        input.focus();
+                        return;
+                    }
+                    drawer.close();
+                    task.dataset.apiId = selected.id;
+                    task.dataset.status = 'doing';
+                    task.querySelector('[data-delivery-stage]').textContent = '交付中';
+                    task.querySelector('.status-dot').textContent = '交付待协商';
+                    task.querySelector('[data-delivery-updated]').textContent = new Date().toLocaleString('sv-SE').slice(0, 16);
+                    task.querySelector('[data-confirm-delivery]').remove();
+                    tabs.forEach(function (tab) {
+                        tab.querySelector('span').textContent = rows.filter(function (row) {
+                            return tab.dataset.tab === 'all' || row.dataset.status === tab.dataset.tab;
+                        }).length;
+                    });
+                    applyFilter();
+                    tabs.find(function (tab) { return tab.classList.contains('active'); }).focus({ preventScroll: true });
+                    window.dataIsland.showToast('交付信息配置成功');
+                });
+            }
+            initDeliveryDrawer();
 
             document.querySelectorAll('[data-menu-group] .island-group-head').forEach(function (head) {
                 head.addEventListener('click', function () {
@@ -2972,6 +3252,7 @@
             window.dataIsland = {
                 showView: showView,
                 showToast: showToast,
+                escapeHTML: escapeHTML,
                 openUpload: openUpload,
                 openApiWizard: openApiWizard,
                 getCurrentView: function () { return currentView; }

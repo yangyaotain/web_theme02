@@ -537,7 +537,8 @@
         document.getElementById('loginForm').addEventListener('submit', function (e) {
             e.preventDefault();
             try { localStorage.setItem('lgk_logged_in', '1'); } catch (err) {}
-            window.location.href = 'index.html';
+            const line = new URLSearchParams(location.search).get('joinLine');
+            window.location.href = line ? 'data-production-line.html?line=' + encodeURIComponent(line) + '&apply=1' : 'index.html';
         });
     })();
     </script>

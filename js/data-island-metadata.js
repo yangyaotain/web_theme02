@@ -124,6 +124,14 @@
         { id: 'authorization-note', name: '龙岗区公共数据授权说明.pdf', size: '842.35 KB', format: 'pdf', source: '文件上传', modified: '2026-08-06 09:37:46', maintained: '2026-08-08 09:12:24', project: '公共数据服务', status: 'smart' }
     ];
 
+    var datasets = [
+        { id: 'assembly-tracks', name: '工业机器人装配轨迹数据集_V1.2.zip', bytes: 62710, modified: '2026-12-15', description: '记录机械臂装配过程中的动作阶段、末端坐标和夹爪状态。' },
+        { id: 'park-load', name: '园区分时用电负荷数据集_V2.1.zip', bytes: 80861, modified: '2026-12-13', description: '按 15 分钟汇总园区各计量点的平均负荷和用电量。' },
+        { id: 'part-silhouettes', name: '工业零件轮廓分类数据集_V1.0.zip', bytes: 804872, modified: '2026-12-11', description: '包含垫片、螺母和法兰的轮廓图像、类别标签及样本划分。' },
+        { id: 'delivery-time', name: '园区物流配送时效数据集_V1.3.zip', bytes: 39402, modified: '2026-12-09', description: '记录配送线路里程、承诺时长、实际时长及准时情况。' },
+        { id: 'service-intent', name: '园区服务中英双语意图分类数据集_V1.1.zip', bytes: 1445, modified: '2026-12-07', description: '收录访客登记、车辆通行等园区服务的中英文问句及意图标签。' }
+    ];
+
     var selectedServiceId = services[0].id;
     var selectedFileId = '';
     var fileFilter = 'all';
@@ -133,7 +141,8 @@
 
     var serviceTree = document.querySelector('[data-metadata-service-tree]');
     var storageNode = document.querySelector('[data-metadata-node="storage"]');
-    var storagePanel = document.querySelector('[data-metadata-panel="storage"]');
+    var datasetNode = metadataView.querySelector('[data-metadata-node="datasets"]');
+    var datasetBody = metadataView.querySelector('[data-dataset-body]');
     var servicePanel = document.querySelector('[data-metadata-panel="service"]');
     var nodeMenu = document.querySelector('[data-metadata-node-menu]');
     var fileBody = document.querySelector('[data-metadata-file-body]');
@@ -170,14 +179,32 @@
         });
     }
 
-    function renderServiceTree(keyword) {
+    function matchingServices(keyword) {
         var normalized = (keyword || '').trim().toLowerCase();
-        var matched = services.filter(function (service) {
+        return services.filter(function (service) {
             return !normalized || service.name.toLowerCase().indexOf(normalized) >= 0 || service.registry.toLowerCase().indexOf(normalized) >= 0;
         });
+    }
+
+    // 交付配置只读取当前 API 分支，不沿用目录页的筛选和选中状态。
+    bridge.getApiDirectory = function (keyword) {
+        var path = ['public', 'api'].map(function (group) {
+            return metadataView.querySelector('[data-metadata-group="' + group + '"] [data-metadata-group-name]').textContent.trim();
+        });
+        var query = (keyword || '').trim().toLowerCase();
+        var groupMatched = path.some(function (name) { return name.toLowerCase().includes(query); });
+        return {
+            path: path,
+            items: matchingServices(groupMatched ? '' : query).map(function (service) {
+                return { id: service.id, name: service.name };
+            })
+        };
+    };
+
+    function renderServiceTree(keyword) {
+        var matched = matchingServices(keyword);
         serviceTree.innerHTML = matched.map(function (service) {
-            var active = !storagePanel.hidden && false;
-            active = service.id === selectedServiceId && !servicePanel.hidden;
+            var active = service.id === selectedServiceId && !servicePanel.hidden;
             return '<div class="metadata-tree-item' + (active ? ' active' : '') + '" role="button" tabindex="0" data-metadata-node="service" data-service-id="' + escapeHTML(service.id) + '" data-search-name="' + escapeHTML(service.name) + '">' +
                 '<span class="material-symbols-rounded" aria-hidden="true">link</span><span class="tree-label">' + escapeHTML(service.name) + '</span>' +
                 '<button class="metadata-node-more" type="button" data-metadata-node-more aria-expanded="false" aria-label="更多服务操作"><span class="material-symbols-rounded" aria-hidden="true">more_vert</span></button>' +
@@ -233,18 +260,20 @@
     }
 
     function setActiveTreeNode(type, id) {
+        metadataView.querySelectorAll('[data-metadata-panel]').forEach(function (panel) {
+            panel.hidden = panel.dataset.metadataPanel !== type;
+        });
         storageNode.classList.toggle('active', type === 'storage');
+        datasetNode.classList.toggle('active', type === 'datasets');
         document.querySelectorAll('[data-metadata-node="service"]').forEach(function (node) {
             node.classList.toggle('active', type === 'service' && node.dataset.serviceId === id);
         });
+        closeNodeMenu();
+        document.querySelector('.metadata-detail').scrollTop = 0;
     }
 
     function showStorage() {
-        storagePanel.hidden = false;
-        servicePanel.hidden = true;
         setActiveTreeNode('storage');
-        closeNodeMenu();
-        document.querySelector('.metadata-detail').scrollTop = 0;
     }
 
     function updateServiceContent(service) {
@@ -282,12 +311,26 @@
         var service = serviceById(id);
         if (!service) return;
         selectedServiceId = id;
-        storagePanel.hidden = true;
-        servicePanel.hidden = false;
         updateServiceContent(service);
         setActiveTreeNode('service', id);
-        closeNodeMenu();
-        document.querySelector('.metadata-detail').scrollTop = 0;
+    }
+
+    function renderDatasets(keyword) {
+        var all = !keyword || datasetNode.querySelector('.tree-label').textContent.includes(keyword);
+        var rows = datasets.filter(function (item) {
+            return all || item.name.toLowerCase().includes(keyword);
+        });
+        datasetNode.hidden = !rows.length;
+        metadataView.querySelector('[data-dataset-count]').textContent = rows.length + ' 个';
+        datasetBody.innerHTML = rows.map(function (item) {
+            var format = item.name.split('.').pop();
+            return '<tr><td><span class="file-name-cell"><span class="material-symbols-rounded" aria-hidden="true">folder_zip</span>' +
+                '<span>' + escapeHTML(item.name) + '</span></span></td>' +
+                '<td>' + formatFileSize(item.bytes) + '</td><td>' + escapeHTML(format) + '</td>' +
+                '<td>' + escapeHTML(item.modified) + '</td><td>' + escapeHTML(item.description) + '</td>' +
+                '<td><span class="metadata-row-actions"><button type="button" data-dataset-download="' + item.id + '" aria-label="下载' + escapeHTML(item.name) + '">' +
+                '<span class="material-symbols-rounded" aria-hidden="true">download</span>下载</button></span></td></tr>';
+        }).join('') || '<tr class="metadata-empty-row"><td colspan="6">未找到匹配的数据集</td></tr>';
     }
 
     function renderFiles() {
@@ -334,8 +377,8 @@
 
     function downloadFile(file) {
         var link = document.createElement('a');
-        if (file.preview) {
-            link.href = file.preview;
+        if (file.url || file.preview) {
+            link.href = file.url || file.preview;
         } else {
             var blob = new Blob(['数据资源附件：' + file.name], { type: 'text/plain;charset=utf-8' });
             link.href = URL.createObjectURL(blob);
@@ -395,14 +438,24 @@
 
     function applyTreeSearch() {
         var keyword = searchInput.value.trim().toLowerCase();
+        if (keyword && '公共'.includes(keyword)) keyword = '';
         var storageMatched = !keyword || 'default-oss 对象存储'.indexOf(keyword) >= 0;
         storageNode.hidden = !storageMatched;
-        renderServiceTree(keyword);
+        renderDatasets(keyword);
+        renderServiceTree('服务平台api'.includes(keyword) ? '' : keyword);
         var apiGroup = document.querySelector('[data-metadata-group="api"]');
         apiGroup.hidden = Boolean(keyword) && !serviceTree.children.length && '服务平台api'.indexOf(keyword) < 0;
+        var publicGroup = metadataView.querySelector('[data-metadata-group="public"]');
+        publicGroup.hidden = storageNode.hidden && apiGroup.hidden && datasetNode.hidden;
+        metadataView.querySelector('[data-metadata-no-results]').hidden = !publicGroup.hidden;
+        if (searchInput.value.trim()) {
+            publicGroup.classList.remove('collapsed');
+            if (!apiGroup.hidden) apiGroup.classList.remove('collapsed');
+        }
     }
 
     renderServiceTree('');
+    renderDatasets('');
     renderFiles();
 
     document.querySelectorAll('[data-metadata-group-toggle]').forEach(function (row) {
@@ -410,6 +463,14 @@
     });
 
     storageNode.addEventListener('click', showStorage);
+    datasetNode.addEventListener('click', function () { setActiveTreeNode('datasets'); });
+    datasetBody.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-dataset-download]');
+        if (!button) return;
+        var item = datasets.find(function (entry) { return entry.id === button.dataset.datasetDownload; });
+        if (!item) return;
+        downloadFile({ url: 'datasets/island/' + item.id + '.zip', name: item.name });
+    });
     serviceTree.addEventListener('click', function (event) {
         var more = event.target.closest('[data-metadata-node-more]');
         var node = event.target.closest('[data-metadata-node="service"]');

@@ -3,11 +3,15 @@
 
     const storageKey = 'lgk-data-production-lines-v1';
     const previewKey = 'lgk-data-production-line-preview';
+    const applicationsKey = 'lgk-data-production-lines-v1:applications';
+    const versionKey = 'lgk-data-production-lines-v1:version';
     // Restore this module before any list, detail or navigation reads it.
     try {
-        if (window.performance?.getEntriesByType('navigation')[0]?.type === 'reload') {
+        if (localStorage.getItem(versionKey) !== '2' || window.performance?.getEntriesByType('navigation')[0]?.type === 'reload') {
             localStorage.removeItem(storageKey);
+            localStorage.removeItem(applicationsKey);
             sessionStorage.removeItem(previewKey);
+            localStorage.setItem(versionKey, '2');
         }
     } catch { /* Defaults remain available when storage is restricted. */ }
     const defaults = [
@@ -183,7 +187,57 @@
 
     defaults.push(
         {
-            id: 'industrial-energy', status: 'draft', sort: 4,
+            id: 'quality-dataset', status: 'published', sort: 4,
+            updatedAt: '2026-11-22T09:30:00.000Z',
+            navIcon: { type: 'svg', name: 'factory' },
+            heroImg: 'images/production-line-llm.jpg', badge: '人工智能数据基础设施',
+            heroTitle: '综合数据生产线',
+            heroSubtitle: '面向人工智能模型训练与行业应用，提供数据采集、清洗、标注、质量评估及数据集构建全流程服务。',
+            lead: '综合数据生产线是数据工厂面向人工智能训练与评测提供的数据加工服务。业务专家、数据工程师和标注团队可在同一条生产线上共同定义样本标准、组织数据加工、核验交付质量，并根据模型表现持续完善数据集。',
+            sections: [
+                {
+                    title: '数据集建设方法',
+                    cards: [{
+                        type: 'image-grid', layout: { preset: 'left-right', rows: 1, columns: 2 },
+                        blocks: [
+                            { kind: 'text', ratio: 1, text: '建设数据集，先要明确模型需要完成的任务和评测方式。团队据此确定一条样本应包含哪些信息、需要覆盖哪些场景，以及不同类别在数据集中的占比。对照现有数据分布，就能识别需要补充的类别和采集条件。\n批量生产前，业务专家与标注人员选取有代表性的样本独立试标，逐项核对判断不一致的地方。团队将确认后的分类边界、标注要求和验收条件整理为统一规范，后续批次可直接复用。' },
+                            { kind: 'image', ratio: 1, visual: { type: 'image', src: 'images/data-factory-overview.png', name: '数据工厂的数据汇聚、治理与生产流程' } }
+                        ]
+                    }]
+                },
+                {
+                    title: '生产线核心功能',
+                    cards: [
+                        { type: 'icon', title: '多源数据汇聚', desc: '统一管理文本、图像、音视频和结构化数据。按来源、采集批次和授权范围建立目录，统计各类数据的规模与分布，便于团队筛选适合当前任务的原始资料。', visual: { type: 'icon', name: 'hub' } },
+                        { type: 'icon', title: '数据清洗与预处理', desc: '根据数据类型组合去重、格式转换、异常检测和敏感信息脱敏规则。对无法自动修正的记录保留原始出处和问题原因，便于人工核对后重新处理。', visual: { type: 'icon', name: 'cleaning_services' } },
+                        { type: 'icon', title: '多模态样本构建', desc: '按业务对象、时间或事件关联不同来源的资料，将相互对应的文字、画面、声音和时序记录组织为一条样本，保留各部分之间的对应关系。', visual: { type: 'icon', name: 'layers' } },
+                        { type: 'icon', title: '智能标注与协作', desc: '按任务配置标签和标注规范，由模型给出初步标注，人工补充和校正。对判断有分歧的样本安排独立复核，将确认后的处理意见用于后续同类任务。', visual: { type: 'icon', name: 'sell' } },
+                        { type: 'icon', title: '样本筛选与集合划分', desc: '依据类别分布和场景覆盖要求选取样本，分别构建训练集、验证集和测试集。将同源及高度相似的样本分组，减少重复数据对评测结果的影响。', visual: { type: 'icon', name: 'dataset' } },
+                        { type: 'icon', title: '版本管理与追溯', desc: '为每个版本保存样本清单、加工规则和标注规范。团队可以比较版本间新增、移除和修订的样本，追溯某次模型训练使用的数据及其处理方式。', visual: { type: 'icon', name: 'history' } }
+                    ]
+                },
+                {
+                    title: '质量评估与持续改进',
+                    cards: [{
+                        type: 'image-grid', layout: { preset: 'left-right', rows: 1, columns: 2 },
+                        blocks: [
+                            { kind: 'text', ratio: 1, text: '生产线从数据完整性、标注准确性、规则一致性和场景覆盖度评估数据集。系统对全量样本检查文件可用性、字段缺失和重复情况，质检人员再按来源和类别分层抽检，重点核对容易混淆的标签和数量较少的类别。\n质量报告按批次和问题类型汇总结果，团队可追溯受影响的样本，修订规则并开展复检。模型投入评测后，团队还可结合误判分布，区分数据缺失、标注偏差和场景覆盖不足，确定下一版数据集的补充方向。' },
+                            { kind: 'image', ratio: 1, visual: { type: 'image', src: 'images/production-line-governance.jpg', name: '数据质量分析与生产过程管理' } }
+                        ]
+                    }]
+                },
+                {
+                    title: '数据接入与成果交付',
+                    cards: [
+                        { type: 'sequence', title: '接入业务数据', desc: '支持文件批量导入或业务系统接口接入。接入时确认字段含义、数据格式、更新方式和使用权限，建立原始记录与生产批次的关联。' },
+                        { type: 'sequence', title: '按版本交付成果', desc: '将样本文件、标注结果、数据字典和质量报告按版本统一交付。接收方可依据交付清单核对数据范围，了解标签定义、样本分布及适用条件。' },
+                        { type: 'sequence', title: '对接训练与评测平台', desc: '训练与评测平台可在授权范围内按版本获取所需数据。将数据集版本与训练任务关联后，研发团队可以复现历史评测，比较数据更新前后的模型表现。' }
+                    ]
+                }
+            ]
+        },
+        {
+            id: 'industrial-energy', status: 'draft', sort: 5,
             updatedAt: '2026-11-22T03:20:00.000Z',
             navIcon: { type: 'svg', name: 'factory' },
             heroImg: 'images/production-line-governance.jpg', badge: '工业能耗分析',
@@ -201,7 +255,7 @@
             ]
         },
         {
-            id: 'park-logistics', status: 'offline', sort: 5,
+            id: 'park-logistics', status: 'offline', sort: 6,
             updatedAt: '2026-11-21T07:40:00.000Z',
             navIcon: { type: 'svg', name: 'factory' },
             heroImg: 'images/traffic-sensing.jpg', badge: '园区物流协同',
@@ -321,5 +375,10 @@
         return /^(?:images\/[\w./-]+|data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$/i.test(source || '') ? source : '';
     }
 
-    window.DataProductionLineStore = { storageKey, previewKey, normalize, list, listForPortal, listForNavigation: () => listForPortal().slice(0, 5), save, remove, setStatus, move, href, imageSrc };
+    window.DataProductionLineStore = {
+        storageKey, previewKey, applicationsKey, normalize, list, listForPortal,
+        defaultTitle: id => defaults.find(line => line.id === id)?.heroTitle,
+        listForNavigation: () => listForPortal().slice(0, 5),
+        save, remove, setStatus, move, href, imageSrc
+    };
 })();

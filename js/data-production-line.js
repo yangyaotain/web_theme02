@@ -74,6 +74,9 @@
                     ${line.badge ? `<span class="article-badge">${escape(line.badge)}</span>` : ''}
                     <h1 class="article-title">${escape(line.heroTitle || '数据生产线')}</h1>
                     ${line.heroSubtitle ? `<p class="article-subtitle">${escape(line.heroSubtitle)}</p>` : ''}
+                    ${isPreview ? '' : `<div class="hero-actions">
+                        <button type="button" class="enter-space-button" id="lineAction" aria-live="polite"></button>
+                    </div>`}
                 </div>
             </header>
             ${line.lead || sections.length ? `<div class="article-body">
@@ -111,15 +114,111 @@
         return;
     }
 
+    const access = window.ProductionLineAccess;
+    const dialog = document.getElementById('lineApply');
+    const form = document.getElementById('lineApplyForm');
+    const fields = form.elements;
+    const error = document.getElementById('lineApplyError');
     let records = [];
+    let selected;
+
+    function updateAction() {
+        if (!selected) {
+            dialog.close();
+            return;
+        }
+        const { status, record } = access.state(selected.id);
+        const states = {
+            guest: ['login', '申请加入生产线', '登录后可申请加入'],
+            new: ['add_circle', '申请加入生产线', ''],
+            pending: ['hourglass_top', '申请审批中', '已提交申请，请等待平台审核'],
+            scheduled: ['event', '授权待生效', '审核已通过，授权将于 ' + record?.start + ' 生效'],
+            approved: ['open_in_new', '进入生产线', '授权有效期至 ' + record?.end],
+            rejected: ['refresh', '重新申请', '申请未通过，重新申请时可查看审核意见'],
+            expired: ['refresh', '重新申请', '授权已于 ' + record?.end + ' 到期']
+        };
+        const [glyph, label, hint] = states[status];
+        const action = document.getElementById('lineAction');
+        action.title = hint;
+        action.innerHTML = icon(glyph) + '<span>' + label + '</span>';
+        action.disabled = status === 'pending' || status === 'scheduled';
+        if (dialog.open) {
+            if (dialog.dataset.line !== selected.id || !['new', 'rejected', 'expired'].includes(status)) dialog.close();
+            else fields.lineName.value = selected.heroTitle;
+        }
+    }
+
+    function updateCount() {
+        document.getElementById('linePurposeCount').textContent = fields.purpose.value.length + '/500';
+    }
+
+    function handleAction() {
+        if (!selected) return;
+        const { status, record } = access.state(selected.id);
+        if (status === 'guest') {
+            location.href = 'login.html?joinLine=' + encodeURIComponent(selected.id);
+            return;
+        }
+        if (status === 'approved') {
+            const target = access.entry(selected.id);
+            if (!target) return loadLines();
+            window.open(target, '_blank', 'noopener,noreferrer');
+            return;
+        }
+        if (!['new', 'rejected', 'expired'].includes(status)) return updateAction();
+        form.reset();
+        dialog.dataset.line = selected.id;
+        fields.lineName.value = selected.heroTitle;
+        for (const name of ['company', 'code', 'applicant']) fields[name].value = access.current[name];
+        fields.phone.value = record?.phone || access.current.phone;
+        fields.purpose.value = record?.purpose || '';
+        fields.start.min = fields.start.value = fields.end.min = access.day();
+        if (record?.end >= access.day()) fields.end.value = record.end;
+        const reason = document.getElementById('lineRejectReason');
+        reason.hidden = status !== 'rejected';
+        reason.textContent = reason.hidden ? '' : '上次拒绝原因：' + record.opinion;
+        error.classList.remove('show');
+        updateCount();
+        dialog.showModal();
+        document.body.classList.add('service-apply-modal-open');
+        dialog.querySelector('.service-apply-body').scrollTop = 0;
+    }
+
+    detail.addEventListener('click', event => {
+        if (event.target.closest('#lineAction')) handleAction();
+    });
+    dialog.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => dialog.close()));
+    dialog.addEventListener('close', () => document.body.classList.remove('service-apply-modal-open'));
+    fields.purpose.addEventListener('input', updateCount);
+    fields.start.addEventListener('change', () => {
+        fields.end.min = fields.start.value || access.day();
+        if (fields.end.value < fields.end.min) fields.end.value = '';
+    });
+    form.addEventListener('input', () => error.classList.remove('show'));
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        try {
+            access.apply(dialog.dataset.line, Object.fromEntries(new FormData(form)));
+        } catch (problem) {
+            error.textContent = problem.message;
+            error.classList.add('show');
+            return;
+        }
+        dialog.close();
+        GlobalDialog.success({ title: '申请提交成功', desc: '请等待平台审核，可在生产线详情页查看审批状态。' });
+    });
+
     function selectRequestedLine() {
         const requested = new URLSearchParams(location.search).get('line');
         const line = requested ? records.find(entry => entry.id === requested) : records[0];
+        selected = line;
         if (line) {
             selectLine(line);
         } else {
             showEmpty(requested ? '该生产线尚未发布、已下架或已删除，请从门户导航选择其他生产线。' : '暂无已发布的数据生产线。');
+            detail.querySelector('.line-empty').insertAdjacentHTML('beforeend', '<a href="index.html" class="btn btn-outline">' + icon('home') + '返回首页</a>');
         }
+        updateAction();
         window.dispatchEvent(new Event('production-line-selection-change'));
     }
 
@@ -130,8 +229,12 @@
 
     window.addEventListener('popstate', selectRequestedLine);
     window.addEventListener('data-production-line-change', loadLines);
-    window.addEventListener('storage', event => {
-        if (event.key === store.storageKey || event.key === null) loadLines();
-    });
+    access.watch(loadLines);
+    window.addEventListener('focus', updateAction);
     loadLines();
+    const params = new URLSearchParams(location.search);
+    if (params.get('apply') === '1' && selected) {
+        try { history.replaceState(null, '', store.href(selected.id)); } catch { /* Local file navigation. */ }
+        if (['new', 'rejected', 'expired'].includes(access.state(selected.id).status)) handleAction();
+    }
 })();

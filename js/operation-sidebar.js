@@ -98,7 +98,8 @@
             label: '集成管理',
             icon: 'space',
             children: [
-                { key: 'space-management', label: '空间管理', href: 'space-management.html' }
+                { key: 'space-management', label: '空间管理', href: 'space-management.html' },
+                { key: 'production-line-audit', label: '生产线审核', href: 'operation-production-line-audit.html' }
             ]
         },
         {
@@ -144,6 +145,7 @@
 
     const ACTIVE_BY_PAGE = {
         'operation-center.html': 'member-audit',
+        'operation-production-line-audit.html': 'production-line-audit',
         'operation-organization-certification.html': 'organization-certification',
         'audit-detail.html': 'member-audit',
         'audit-detail-done.html': 'member-audit',

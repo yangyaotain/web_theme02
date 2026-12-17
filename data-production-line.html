@@ -14,6 +14,9 @@
     <link rel="stylesheet" href="css/variables.css">
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/service-application-modal.css">
+    <link rel="stylesheet" href="css/article-hero-actions.css">
+    <link rel="stylesheet" href="css/production-line-access.css">
     <style>
         /* ── Main Layout ── */
         .main-content {
@@ -28,16 +31,16 @@
         }
         #lineDetail { scroll-margin-top: 88px; }
         .article-hero {
-            position: relative; height: 400px;
+            position: relative; min-height: 400px; display: flex; align-items: flex-end;
             background: center/cover no-repeat;
         }
         .article-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-        .article-hero::before {
+        .article-hero::after {
             content: ''; position: absolute; inset: 0;
-            background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.7) 100%);
+            background: linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.76) 100%);
         }
         .article-hero-content {
-            position: absolute; bottom: 0; left: 0; right: 0;
+            position: relative; z-index: 1; width: 100%; min-width: 0;
             padding: 48px; color: white;
         }
         .article-badge {
@@ -165,7 +168,7 @@
         }
         @media (max-width: 768px) {
             .article-title { font-size: 28px; }
-            .article-hero { height: 300px; }
+            .article-hero { min-height: 300px; }
             .article-hero-content { padding: 24px; }
             .article-body { padding: 24px; }
             .section-content, .case-grid, .content-with-image { margin-left: 0; }
@@ -188,10 +191,56 @@
     <main class="main-content">
         <div id="lineDetail"></div>
     </main>
-
+    <dialog id="lineApply" aria-labelledby="lineApplyTitle">
+        <div class="service-apply-dialog">
+            <header class="service-apply-header">
+                <div class="service-apply-title-wrap">
+                    <span class="service-apply-title-icon material-symbols-outlined" aria-hidden="true">assignment_add</span>
+                    <h2 class="service-apply-title" id="lineApplyTitle">申请加入生产线</h2>
+                </div>
+                <button type="button" class="service-apply-close" data-close aria-label="关闭"><span class="material-symbols-outlined">close</span></button>
+            </header>
+            <form class="service-apply-form" id="lineApplyForm" novalidate>
+                <div class="service-apply-body">
+                    <p id="lineRejectReason" hidden></p>
+                    <label class="service-apply-field service-apply-label">申请生产线<input name="lineName" class="service-apply-input" readonly></label>
+                    <div class="line-apply-pair">
+                        <label class="service-apply-field service-apply-label">申请主体<input name="company" class="service-apply-input" readonly></label>
+                        <label class="service-apply-field service-apply-label">统一社会信用代码<input name="code" class="service-apply-input" readonly></label>
+                        <label class="service-apply-field service-apply-label">申请人<input name="applicant" class="service-apply-input" readonly></label>
+                        <label class="service-apply-field service-apply-label"><span><span class="service-apply-required">*</span>联系电话</span>
+                            <input type="tel" name="phone" class="service-apply-input" maxlength="11" required placeholder="请输入手机号码">
+                        </label>
+                    </div>
+                    <div class="service-apply-field">
+                        <span class="service-apply-label"><span class="service-apply-required">*</span>申请有效期</span>
+                        <div class="service-apply-period">
+                            <input type="date" name="start" class="service-apply-input" aria-label="开始日期" required>
+                            <span class="service-apply-period-separator">至</span>
+                            <input type="date" name="end" class="service-apply-input" aria-label="结束日期" required>
+                        </div>
+                    </div>
+                    <div class="service-apply-field">
+                        <label class="service-apply-label" for="linePurpose"><span class="service-apply-required">*</span>使用用途</label>
+                        <div class="service-apply-textarea-wrap">
+                            <textarea class="service-apply-textarea" id="linePurpose" name="purpose" required maxlength="500" placeholder="请说明业务需求、使用范围和预期成果"></textarea>
+                            <span class="service-apply-count" id="linePurposeCount"></span>
+                        </div>
+                    </div>
+                </div>
+                <p class="service-apply-error" role="alert" id="lineApplyError"></p>
+                <footer class="service-apply-footer">
+                    <button type="button" data-close class="service-apply-btn service-apply-btn-secondary"><span class="material-symbols-outlined" aria-hidden="true">close</span>取消</button>
+                    <button type="submit" class="service-apply-btn service-apply-btn-primary"><span class="material-symbols-outlined" aria-hidden="true">send</span>提交申请</button>
+                </footer>
+            </form>
+        </div>
+    </dialog>
 
     <link rel="stylesheet" href="css/feature-introduction.css">
     <script src="js/feature-introduction.js" defer></script>
+    <script src="js/global-dialog.js" defer></script>
+    <script src="js/production-line-access.js" defer></script>
     <script src="js/data-production-line.js" defer></script>
 </body>
 </html>
