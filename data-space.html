@@ -326,6 +326,76 @@
             fill: currentColor;
         }
 
+        [data-space-join] .cta-button {
+            flex: none;
+            width: 202px;
+            padding-inline: 20px;
+            line-height: 1.5;
+        }
+
+        [data-space-join] .cta-button:disabled {
+            cursor: not-allowed;
+            color: #ffda80;
+            background: rgba(247,175,29,.12);
+            box-shadow: inset 0 0 0 1px rgba(247,175,29,.4);
+            transform: none;
+        }
+
+        [data-space-join="submitting"] .cta-button:disabled {
+            cursor: progress;
+            background: var(--surface-primary);
+            color: var(--forest-green-700);
+            box-shadow: none;
+        }
+
+        [data-space-join="submitting"] svg {
+            animation: space-join-spin .8s linear infinite;
+        }
+
+        @keyframes space-join-spin { to { transform: rotate(360deg); } }
+
+        [data-space-join="approved"] .cta-button {
+            background: var(--forest-green-700);
+            color: white;
+        }
+
+        [data-space-join="approved"] .cta-button:hover {
+            background: var(--forest-green-600);
+            box-shadow: 0 8px 24px rgba(32,165,101,.25);
+        }
+
+        [data-space-join] .cta-content p {
+            width: fit-content;
+            line-height: 24px;
+            border-radius: 100px;
+        }
+
+        [data-space-join="pending"] p,
+        [data-space-join="approved"] p,
+        [data-space-join="rejected"] p,
+        [data-space-join="failed"] p {
+            padding: 0 10px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #ffda80;
+            background: rgba(247,175,29,.16);
+        }
+
+        [data-space-join="approved"] p {
+            color: var(--forest-green-200);
+            background: rgba(32,165,101,.2);
+        }
+
+        [data-space-join="rejected"] p,
+        [data-space-join="failed"] p {
+            color: #ffbaba;
+            background: rgba(245,108,108,.15);
+        }
+
+        @media (max-width: 768px) {
+            [data-space-join] .cta-content p { margin-inline: auto; }
+        }
+
         /* Content panels toggle */
         .article-panel {
             display: none;
@@ -1550,6 +1620,8 @@
             .cta-section { flex-direction: column; text-align: center; }
         }
     </style>
+    <script src="js/space-example-data.js"></script>
+    <script src="js/space-store.js"></script>
     <script src="js/nav-bar.js"></script>
     <script src="js/smart-service.js" defer></script>
 </head>
@@ -2275,13 +2347,7 @@
                             <div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4L19.71 9.7 22 12V6h-6z"/></svg></div><div><div class="feature-title">产业赋能</div><div class="feature-desc">以公共数据产品化服务带动企业创新和数商生态发展</div></div></div>
                         </div>
                     </section>
-                    <div class="cta-section">
-                        <div class="cta-content"><h3>加入公共数据可信数据空间</h3><p>申请公共数据服务能力，探索合规可信的数据应用场景</p></div>
-                        <button type="button" class="cta-button" data-service-apply data-service-name="公共数据可信数据空间" data-service-type="可信数据空间">
-                            <svg viewBox="0 0 24 24"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-1 14-4-4 1.41-1.41L11 14.17l5.59-5.59L18 10l-7 7z"/></svg>
-                            立即申请加入
-                        </button>
-                    </div>
+                    <div class="cta-section" data-space-join></div>
                 </div>
 
                 <!-- Tab 2: 数据资源 -->
@@ -2876,13 +2942,7 @@
                         <div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/></svg></div><div><div class="feature-title">教育科研</div><div class="feature-desc">机器人教学实训与科研数据共享</div></div></div>
                     </div>
                 </section>
-                <div class="cta-section">
-                    <div class="cta-content"><h3>加入具身智能可信数据空间</h3><p>携手共建机器人数据生态，赋能智能产业升级</p></div>
-                    <button type="button" class="cta-button" data-service-apply data-service-name="具身智能可信数据空间" data-service-type="可信数据空间">
-                        <svg viewBox="0 0 24 24"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-1 14-4-4 1.41-1.41L11 14.17l5.59-5.59L18 10l-7 7z"/></svg>
-                        立即申请加入
-                    </button>
-                </div>
+                <div class="cta-section" data-space-join></div>
                 </div>
 
                 <!-- Tab 2: 数据资源 -->
@@ -3714,7 +3774,6 @@
         </div>
     </main>
 
-    <script src="js/space-example-data.js"></script>
     <script>
     (function() {
         function escapeHtml(text) {
@@ -3728,6 +3787,10 @@
 
         var exampleSpaces = window.SpaceExampleCatalog;
         var exampleIcons = {
+            submitting: '<path d="M12 2a10 10 0 1 0 10 10h-3a7 7 0 1 1-7-7z"/>',
+            pending: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 6.5V12l4 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+            enter: '<path d="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14zM5 3h6v2H5v14h14v-6h2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>',
+            retry: '<path d="M17.65 6.35A8 8 0 1 0 19.75 14h-2.1A6 6 0 1 1 16.24 7.76L13 11h7V4z"/>',
             intro: '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/>',
             resources: '<path d="M20 6h-8l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-6 10H6v-2h8zm4-4H6v-2h12z"/>',
             products: '<path d="M3 3h18v18H3zm2 2v14h14V5zm1 12 3-4 2 2 3-4 4 6z"/>',
@@ -3764,10 +3827,7 @@
                                 <p class="section-content">${escapeHtml(section[1])}</p>
                             </section>`;
                         }).join('')}
-                        <div class="cta-section">
-                            <div class="cta-content"><h3>加入${name}</h3><p>填写申请有效期与使用用途，申请加入空间。</p></div>
-                            <button type="button" class="cta-button" data-service-apply data-service-name="${name}" data-service-type="可信数据空间">${exampleIcon('apply')}立即申请加入</button>
-                        </div>
+                        <div class="cta-section" data-space-join></div>
                     </div>
                     <div class="space-tab-content" data-subtab="resources-${key}" id="panel-resources-${key}" role="tabpanel" aria-labelledby="tab-resources-${key}"></div>
                     <div class="space-tab-content" data-subtab="products-${key}" id="panel-products-${key}" role="tabpanel" aria-labelledby="tab-products-${key}"></div>
@@ -4105,6 +4165,65 @@
         if (activeTitle) {
             document.title = '灵拓 · 数据聚合服务平台';
         }
+
+        function mountSpaceJoin(section, id, title) {
+            const states = {
+                available: { label: '立即申请加入', icon: 'apply', message: '申请加入空间，获取空间内的数据服务与协作权限。' },
+                submitting: { label: '申请提交中…', icon: 'submitting', message: '正在提交加入申请，请稍候。', disabled: true },
+                pending: { label: '申请审核中', icon: 'pending', message: '加入申请审核中，请耐心等待。', disabled: true },
+                approved: { label: '进入空间', icon: 'enter', message: '您已成功加入该空间。' },
+                rejected: { label: '重新申请', icon: 'retry', message: '加入申请未通过，可重新发起申请。' },
+                failed: { label: '重新提交', icon: 'retry', message: '申请提交失败，请稍后重试。' }
+            };
+            section.innerHTML = '<div class="cta-content"><h3></h3><p role="status"></p></div>';
+            section.querySelector('h3').textContent = '加入' + title;
+            const message = section.querySelector('p');
+            const approved = SpaceStore.getJoinState(id).status === 'approved';
+            const action = document.createElement(approved ? 'a' : 'button');
+            action.className = 'cta-button';
+            if (approved) {
+                action.href = document.querySelector('[data-panel="overview"] .cta-button').href;
+                action.target = '_blank';
+                action.rel = 'noopener noreferrer';
+            } else {
+                action.type = 'button';
+                action.addEventListener('click', function () {
+                    if (action.disabled) return;
+                    try {
+                        SpaceStore.applyToJoin(id);
+                    } catch {
+                        render({ status: 'failed' });
+                        return;
+                    }
+                    sync();
+                });
+            }
+            section.appendChild(action);
+
+            let timer;
+            function render({ status, remaining }) {
+                clearTimeout(timer);
+                const state = states[status];
+                section.dataset.spaceJoin = status;
+                message.textContent = state.message;
+                action.innerHTML = exampleIcon(state.icon) + state.label;
+                if (!approved) action.disabled = Boolean(state.disabled);
+                if (status === 'submitting') timer = setTimeout(sync, remaining);
+            }
+            function sync() {
+                render(SpaceStore.getJoinState(id));
+            }
+            sync();
+            window.addEventListener('pageshow', function (event) {
+                if (event.persisted) sync();
+            });
+            window.addEventListener('storage', function (event) {
+                if (event.key === SpaceStore.joinKey(id)) sync();
+            });
+        }
+
+        const joinSection = activePanel && activePanel.querySelector('[data-space-join]');
+        if (joinSection) mountSpaceJoin(joinSection, requestedSpace, activeTitle.textContent.trim());
 
         // 龙岗可信数据空间的内部Tab切换
         var spaceTabs = document.querySelectorAll('[data-panel="overview"] .space-tab');

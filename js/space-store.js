@@ -250,8 +250,37 @@
         else read();
     } catch { records = clone(defaults); }
 
+    const joinDefaults = {
+        language: 'pending',
+        'city-governance': 'available',
+        embodied: 'approved',
+        public: 'rejected',
+        'agri-trade': 'available'
+    };
+    const joinKey = id => prefix + 'join:' + id;
+
+    function getJoinState(id) {
+        if (!Object.hasOwn(joinDefaults, id)) return null;
+        let pendingAt;
+        try { pendingAt = Number(localStorage.getItem(joinKey(id))); }
+        catch { /* The default state remains visible if storage is blocked. */ }
+        if (!pendingAt) return { status: joinDefaults[id] };
+        const remaining = pendingAt - Date.now();
+        return remaining > 0 ? { status: 'submitting', remaining } : { status: 'pending' };
+    }
+
+    function applyToJoin(id) {
+        const state = getJoinState(id);
+        if (!state || !['available', 'rejected'].includes(state.status)) return;
+        // 记录受理时间，切换页面后继续剩余过渡，受理后等待第三方审核。
+        localStorage.setItem(joinKey(id), String(Date.now() + 1000));
+    }
+
     global.SpaceStore = {
         storageKey,
+        joinKey,
+        getJoinState,
+        applyToJoin,
         list: () => clone(read()),
         get: id => clone(read().find(record => record.id === id) || null),
         save(record) {
