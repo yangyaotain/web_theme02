@@ -186,7 +186,7 @@
         });
     }
 
-    // 交付配置只读取当前 API 分支，不沿用目录页的筛选和选中状态。
+    // 交付配置按交付方式读取当前目录，不沿用目录页的筛选和选中状态。
     bridge.getApiDirectory = function (keyword) {
         var path = ['public', 'api'].map(function (group) {
             return metadataView.querySelector('[data-metadata-group="' + group + '"] [data-metadata-group-name]').textContent.trim();
@@ -199,6 +199,25 @@
                 return { id: service.id, name: service.name };
             })
         };
+    };
+
+    bridge.getFileDirectory = function (keyword) {
+        var root = metadataView.querySelector('[data-metadata-group="public"] [data-metadata-group-name]').textContent.trim();
+        var query = (keyword || '').trim().toLowerCase();
+        var groups = [
+            { node: storageNode, files: files },
+            { node: datasetNode, files: datasets }
+        ].map(function (branch) {
+            var name = branch.node.querySelector('.tree-label').textContent.trim();
+            var matchGroup = root.toLowerCase().includes(query) || name.toLowerCase().includes(query);
+            var items = branch.files.filter(function (file) {
+                return matchGroup || file.name.toLowerCase().includes(query);
+            }).map(function (file) {
+                return { id: file.id, name: file.name };
+            });
+            return { name: name, items: items };
+        });
+        return { root: root, groups: groups.filter(function (group) { return group.items.length; }) };
     };
 
     function renderServiceTree(keyword) {

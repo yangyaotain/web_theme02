@@ -430,6 +430,7 @@
             color: #5c6b66;
         }
         .delivery-field + .delivery-field { margin-top: 18px; }
+        .delivery-drawer.file-delivery .delivery-field { grid-template-columns: 102px minmax(0, 440px); }
         .delivery-field label { line-height: 34px; white-space: nowrap; }
         .delivery-field .storage-trigger { padding-right: 38px; outline: none; text-overflow: ellipsis; }
         .delivery-field select:disabled {
@@ -468,7 +469,7 @@
         .delivery-field .storage-tree-row.leaf { color: #5f6e69; }
         .delivery-field .storage-tree-row.selected { color: var(--forest-green); background: #eaf8f0; }
         .delivery-field .storage-tree-row:hover { background: #f1faf5; color: var(--forest-green); }
-        .delivery-field .service-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .delivery-field .delivery-item-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
         .delivery-error { margin-top: 4px; font-size: 12px; color: #d74d4d; }
         .pagination {
             display: flex;
@@ -1972,8 +1973,8 @@
             <section class="island-view" data-island-view="delivery" hidden>
             <h1 class="page-title">交付任务管理</h1>
             <div class="task-tabs" role="tablist" aria-label="交付任务状态">
-                <button class="task-tab active" type="button" data-tab="all">全部(<span>6</span>)</button>
-                <button class="task-tab" type="button" data-tab="pending">未开始交付 (<span>1</span>)</button>
+                <button class="task-tab active" type="button" data-tab="all">全部(<span>7</span>)</button>
+                <button class="task-tab" type="button" data-tab="pending">未开始交付 (<span>2</span>)</button>
                 <button class="task-tab" type="button" data-tab="doing">交付中(<span>3</span>)</button>
                 <button class="task-tab" type="button" data-tab="done">交付完成(<span>2</span>)</button>
             </div>
@@ -2041,6 +2042,19 @@
                         </tr>
                     </thead>
                     <tbody>
+                        <tr data-status="pending">
+                            <td>020260810101648372005284916</td>
+                            <td>020260810101423815003659274</td>
+                            <td title="龙岗区重点园区企业经营月报">龙岗区重点园区企业经营月报</td>
+                            <td>数据资源</td>
+                            <td data-delivery-method="file">文件传输</td>
+                            <td>深圳市龙岗区数智产业发展有限公司</td>
+                            <td data-delivery-updated>2026-08-10 10:16</td>
+                            <td>2026-08-10 10:16</td>
+                            <td data-delivery-stage>未开始交付</td>
+                            <td><span class="status-dot">等待供方确认交付物</span></td>
+                            <td><span class="op-links"><button type="button" data-confirm-delivery aria-haspopup="dialog"><span class="material-symbols-rounded" aria-hidden="true">check</span>确认</button><button type="button">详情</button></span></td>
+                        </tr>
                         <tr data-status="doing">
                             <td>02026061710450581800000...</td>
                             <td>02026061710445939900000...</td>
@@ -2072,7 +2086,7 @@
                             <td>02026061710092718100000...</td>
                             <td>龙岗数据开发资...</td>
                             <td>数据资源</td>
-                            <td data-delivery-method>API传输</td>
+                            <td data-delivery-method="api">API传输</td>
                             <td>深圳市龙岗区数智产业发展有限公司</td>
                             <td data-delivery-updated>2026-06-23 11:36</td>
                             <td>2026-06-17 10:30</td>
@@ -2125,7 +2139,7 @@
 
             <div class="task-empty" data-task-empty hidden role="status">暂无交付任务</div>
             <div class="pagination">
-                <span data-task-total>共 6 条</span>
+                <span data-task-total>共 7 条</span>
                 <button class="page-arrow" type="button" aria-label="上一页"><svg viewBox="0 0 24 24"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg></button>
                 <span class="page-current">1</span>
                 <button class="page-arrow" type="button" aria-label="下一页"><svg viewBox="0 0 24 24"><path d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg></button>
@@ -2151,14 +2165,14 @@
                 </div>
             </div>
             <div class="delivery-field">
-                <label for="deliveryApi"><span class="required-star">*</span>选择API接口</label>
+                <label for="deliveryItem"><span class="required-star">*</span><span data-delivery-label>选择API接口</span></label>
                 <div class="storage-picker" data-delivery-picker>
-                    <input class="storage-trigger" id="deliveryApi" type="text" role="combobox" placeholder="请选择" autocomplete="off" autofocus required
-                           aria-haspopup="tree" aria-expanded="false" aria-controls="deliveryApiTree" aria-autocomplete="list" aria-describedby="deliveryApiError">
+                    <input class="storage-trigger" id="deliveryItem" type="text" role="combobox" placeholder="请选择" autocomplete="off" autofocus required
+                           aria-haspopup="tree" aria-expanded="false" aria-controls="deliveryItemTree" aria-autocomplete="list" aria-describedby="deliveryItemError">
                     <span class="material-symbols-rounded field-icon" data-delivery-icon aria-hidden="true">expand_more</span>
                     <button type="button" class="delivery-clear" aria-label="清空已选接口" hidden><span class="material-symbols-rounded" aria-hidden="true">cancel</span></button>
-                    <div class="storage-popover" id="deliveryApiTree" role="tree" aria-label="元数据目录"></div>
-                    <div class="delivery-error" id="deliveryApiError" role="alert" hidden>请选择API接口</div>
+                    <div class="storage-popover" id="deliveryItemTree" role="tree" aria-label="元数据目录"></div>
+                    <div class="delivery-error" id="deliveryItemError" role="alert" hidden>请选择API接口</div>
                 </div>
             </div>
         </div>
@@ -2332,34 +2346,51 @@
             function initDeliveryDrawer() {
                 var drawer = document.querySelector('[data-delivery-drawer]');
                 var picker = drawer.querySelector('[data-delivery-picker]');
-                var input = drawer.querySelector('#deliveryApi');
+                var input = drawer.querySelector('#deliveryItem');
+                var label = drawer.querySelector('[data-delivery-label]');
                 var icon = picker.querySelector('[data-delivery-icon]');
                 var clear = picker.querySelector('.delivery-clear');
-                var tree = picker.querySelector('#deliveryApiTree');
-                var error = picker.querySelector('#deliveryApiError');
+                var tree = picker.querySelector('#deliveryItemTree');
+                var error = picker.querySelector('#deliveryItemError');
                 var task = null;
                 var selected = null;
+                var isFile = false;
+
+                function getDirectory(keyword) {
+                    if (isFile) return window.dataIsland.getFileDirectory(keyword);
+                    var api = window.dataIsland.getApiDirectory(keyword);
+                    return {
+                        root: api.path[0],
+                        groups: api.items.length ? [{ name: api.path[1], items: api.items }] : []
+                    };
+                }
+
+                function renderBranch(name, children) {
+                    return '<div class="storage-node"><button type="button" class="storage-tree-row" role="treeitem" aria-expanded="true">' +
+                        '<span class="material-symbols-rounded toggle-icon" aria-hidden="true">expand_more</span>' +
+                        window.dataIsland.escapeHTML(name) + '</button><div class="storage-children" role="group">' + children + '</div></div>';
+                }
+
+                function renderItem(item) {
+                    var escapeHTML = window.dataIsland.escapeHTML;
+                    var active = Boolean(selected && selected.id === item.id);
+                    var itemIcon = isFile ? (/\.zip$/i.test(item.name) ? 'folder_zip' : 'draft') : 'link';
+                    return '<button type="button" role="treeitem" class="storage-tree-row leaf' + (active ? ' selected' : '') +
+                        '" data-item-id="' + escapeHTML(item.id) + '" aria-selected="' + active + '" title="' + escapeHTML(item.name) + '">' +
+                        '<span class="material-symbols-rounded node-icon" aria-hidden="true">' + itemIcon + '</span>' +
+                        '<span class="delivery-item-label">' + escapeHTML(item.name) + '</span></button>';
+                }
 
                 function renderDirectory() {
-                    var directory = window.dataIsland.getApiDirectory(input.value);
-                    var escapeHTML = window.dataIsland.escapeHTML;
-                    if (!directory.items.length) {
-                        tree.innerHTML = '<div class="storage-empty" role="status">暂无匹配的API接口</div>';
+                    var directory = getDirectory(input.value);
+                    if (!directory.groups.length) {
+                        tree.innerHTML = '<div class="storage-empty" role="status">暂无匹配的' + (isFile ? '文件' : 'API接口') + '</div>';
                         return;
                     }
-                    var html = directory.items.map(function (item) {
-                        var active = Boolean(selected && selected.id === item.id);
-                        return '<button type="button" role="treeitem" class="storage-tree-row leaf' + (active ? ' selected' : '') +
-                            '" data-api-id="' + escapeHTML(item.id) + '" aria-selected="' + active + '" title="' + escapeHTML(item.name) + '">' +
-                            '<span class="material-symbols-rounded node-icon" aria-hidden="true">link</span>' +
-                            '<span class="service-label">' + escapeHTML(item.name) + '</span></button>';
+                    var branches = directory.groups.map(function (group) {
+                        return renderBranch(group.name, group.items.map(renderItem).join(''));
                     }).join('');
-                    directory.path.reverse().forEach(function (name) {
-                        html = '<div class="storage-node"><button type="button" class="storage-tree-row" role="treeitem" aria-expanded="true">' +
-                            '<span class="material-symbols-rounded toggle-icon" aria-hidden="true">expand_more</span>' +
-                            escapeHTML(name) + '</button><div class="storage-children" role="group">' + html + '</div></div>';
-                    });
-                    tree.innerHTML = html;
+                    tree.innerHTML = renderBranch(directory.root, branches);
                     tree.scrollTop = 0;
                 }
 
@@ -2372,7 +2403,8 @@
                     picker.classList.toggle('open', open);
                     input.setAttribute('aria-expanded', String(open));
                     if (!keepInput) input.value = !open && selected ? selected.name : '';
-                    input.placeholder = open && selected ? selected.name : '请选择';
+                    input.placeholder = open && selected ? selected.name : isFile ? '请输入目录或文件名称搜索' : '请选择';
+                    input.title = selected ? selected.name : '';
                     clear.hidden = open || !selected;
                     icon.textContent = open ? 'search' : selected ? '' : 'expand_more';
                     if (open) {
@@ -2384,7 +2416,13 @@
                 document.querySelectorAll('[data-confirm-delivery]').forEach(function (button) {
                     button.addEventListener('click', function () {
                         task = button.closest('tr');
-                        drawer.querySelector('#deliveryMethod option').textContent = task.querySelector('[data-delivery-method]').textContent;
+                        var method = task.querySelector('[data-delivery-method]');
+                        isFile = method.dataset.deliveryMethod === 'file';
+                        drawer.classList.toggle('file-delivery', isFile);
+                        drawer.querySelector('#deliveryMethod option').textContent = method.textContent;
+                        label.textContent = isFile ? '选择交付文件' : '选择API接口';
+                        error.textContent = '请' + label.textContent;
+                        clear.setAttribute('aria-label', isFile ? '清空已选文件' : '清空已选接口');
                         selected = null;
                         showError(false);
                         setPicker(false);
@@ -2420,12 +2458,12 @@
                 tree.addEventListener('click', function (event) {
                     var node = event.target.closest('[role="treeitem"]');
                     if (!node) return;
-                    if (!node.dataset.apiId) {
+                    if (!node.dataset.itemId) {
                         var collapsed = node.parentElement.classList.toggle('collapsed');
                         node.setAttribute('aria-expanded', String(!collapsed));
                         return;
                     }
-                    selected = { id: node.dataset.apiId, name: node.title };
+                    selected = { id: node.dataset.itemId, name: node.title };
                     setPicker(false);
                     input.focus();
                 });
@@ -2451,7 +2489,9 @@
 
                 drawer.querySelector('[data-save-delivery]').addEventListener('click', function () {
                     if (!task || task.dataset.status !== 'pending') return;
-                    if (!selected || !window.dataIsland.getApiDirectory().items.some(function (item) { return item.id === selected.id; })) {
+                    if (!selected || !getDirectory().groups.some(function (group) {
+                        return group.items.some(function (item) { return item.id === selected.id; });
+                    })) {
                         selected = null;
                         setPicker(false);
                         showError(true);
@@ -2459,7 +2499,7 @@
                         return;
                     }
                     drawer.close();
-                    task.dataset.apiId = selected.id;
+                    task.dataset[isFile ? 'fileId' : 'apiId'] = selected.id;
                     task.dataset.status = 'doing';
                     task.querySelector('[data-delivery-stage]').textContent = '交付中';
                     task.querySelector('.status-dot').textContent = '交付待协商';
