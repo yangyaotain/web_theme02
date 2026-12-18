@@ -19,8 +19,6 @@
 .line-admin-editor { height: calc(100dvh - 112px); min-height: 520px; }
 .line-admin-editor .service-editor-page { height: 100%; }
 .line-admin-editor .service-editor-top { grid-template-columns: minmax(0, 1fr); }
-.line-admin-editor label[for="lineEntryUrl"] { line-height: 38px; }
-#lineEntryUrlHint { margin: 6px 0 0; color: #60716a; font-size: var(--service-font-help); line-height: 1.5; }
 .line-admin-editor .service-editor-footer { flex-shrink: 0; }
 .line-admin-editor .service-editor-footer button:disabled { opacity: .55; cursor: wait; }
 .line-admin-editor .service-hero-editor-mask { align-items: flex-start; justify-content: safe flex-end; overflow: auto; overflow-wrap: anywhere; }

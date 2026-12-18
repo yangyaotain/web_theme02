@@ -202,7 +202,7 @@
         const hero = document.getElementById('lineHeroPreview');
         const id = isEdit ? params.get('id') : null;
         const title = isEdit ? '修改数据生产线' : '新增数据生产线';
-        const textFields = ['entryUrl', 'badge', 'heroTitle', 'heroSubtitle', 'lead'];
+        const textFields = ['badge', 'heroTitle', 'heroSubtitle', 'lead'];
         const images = { heroImg: '' };
         let record = {};
         let pendingImages = 0;
@@ -242,14 +242,6 @@
         offline.hidden = state !== 'published';
 
         textFields.forEach(name => { form.elements[name].value = record[name] || ''; });
-        const entryInput = form.elements.entryUrl;
-        function validateEntryUrl() {
-            const address = entryInput.value.trim();
-            entryInput.setCustomValidity(address && !store.resolveEntryUrl(address, id)
-                ? '请输入有效的 HTTP 或 HTTPS 生产线入口地址。' : '');
-            return entryInput.reportValidity();
-        }
-        entryInput.addEventListener('input', () => entryInput.setCustomValidity(''));
         const navigationEditor = window.NavigationIcon.mountEditor(document.getElementById('lineNavigationIcon'), {
             kind: 'line', value: record.navIcon,
             onUploadPending: setUploadPending
@@ -313,7 +305,6 @@
         updateHero();
 
         preview.addEventListener('click', () => {
-            if (!validateEntryUrl()) return;
             const linksError = window.ContentSectionEditor.validate(sectionEditor);
             if (linksError) { showError(linksError); return; }
             const tab = window.open('about:blank', '_blank');
@@ -334,7 +325,7 @@
         });
 
         function saveData(status) {
-            if (pendingImages || !validateEntryUrl()) return;
+            if (pendingImages) return;
             const linksError = window.ContentSectionEditor.validate(sectionEditor);
             if (linksError) { showError(linksError); return; }
             const data = formData();
@@ -362,7 +353,7 @@
         }
         form.addEventListener('submit', event => { event.preventDefault(); saveData(); });
         publish.addEventListener('click', () => {
-            if (pendingImages || !validateEntryUrl() || !form.reportValidity()) return;
+            if (pendingImages || !form.reportValidity()) return;
             GlobalDialog.confirm({ title: state === 'published' ? '发布更新' : '发布数据生产线', desc: '发布后是否在门户展示，以已发布生产线中的排序前 5 条为准，超出部分暂不展示。', confirmText: '确认发布', onConfirm: () => saveData('published') });
         });
         offline.addEventListener('click', () => {
