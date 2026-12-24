@@ -203,17 +203,28 @@
             <form class="service-apply-form" id="lineApplyForm" novalidate>
                 <div class="service-apply-body">
                     <p id="lineRejectReason" hidden></p>
-                    <label class="service-apply-field service-apply-label">申请生产线<input name="lineName" class="service-apply-input" readonly></label>
-                    <div class="line-apply-pair">
-                        <label class="service-apply-field service-apply-label">申请主体<input name="company" class="service-apply-input" readonly></label>
-                        <label class="service-apply-field service-apply-label">统一社会信用代码<input name="code" class="service-apply-input" readonly></label>
-                        <label class="service-apply-field service-apply-label">申请人<input name="applicant" class="service-apply-input" readonly></label>
-                        <label class="service-apply-field service-apply-label"><span><span class="service-apply-required">*</span>联系电话</span>
-                            <input type="tel" name="phone" class="service-apply-input" maxlength="11" required placeholder="请输入手机号码">
-                        </label>
-                    </div>
-                    <div class="service-apply-field">
-                        <span class="service-apply-label"><span class="service-apply-required">*</span>申请有效期</span>
+                    <label class="service-apply-field">
+                        <span class="service-apply-label">申请生产线</span>
+                        <input name="lineName" class="service-apply-input" readonly>
+                    </label>
+                    <label class="service-apply-field">
+                        <span class="service-apply-label">申请主体</span>
+                        <input name="company" class="service-apply-input" readonly>
+                    </label>
+                    <label class="service-apply-field">
+                        <span class="service-apply-label">统一社会信用代码</span>
+                        <input name="code" class="service-apply-input" readonly>
+                    </label>
+                    <label class="service-apply-field">
+                        <span class="service-apply-label">申请人</span>
+                        <input name="applicant" class="service-apply-input" readonly>
+                    </label>
+                    <label class="service-apply-field">
+                        <span class="service-apply-label"><span class="service-apply-required">*</span>联系电话</span>
+                        <input type="tel" name="phone" class="service-apply-input" maxlength="11" required placeholder="请输入手机号码">
+                    </label>
+                    <div class="service-apply-field" role="group" aria-labelledby="linePeriodLabel">
+                        <span class="service-apply-label" id="linePeriodLabel"><span class="service-apply-required">*</span>申请有效期</span>
                         <div class="service-apply-period">
                             <input type="date" name="start" class="service-apply-input" aria-label="开始日期" required>
                             <span class="service-apply-period-separator">至</span>
@@ -223,7 +234,7 @@
                     <div class="service-apply-field">
                         <label class="service-apply-label" for="linePurpose"><span class="service-apply-required">*</span>使用用途</label>
                         <div class="service-apply-textarea-wrap">
-                            <textarea class="service-apply-textarea" id="linePurpose" name="purpose" required maxlength="500" placeholder="请说明业务需求、使用范围和预期成果"></textarea>
+                            <textarea class="service-apply-textarea" id="linePurpose" name="purpose" rows="3" required maxlength="500" placeholder="请说明业务需求、使用范围和预期成果"></textarea>
                             <span class="service-apply-count" id="linePurposeCount"></span>
                         </div>
                     </div>

@@ -29,6 +29,25 @@
         const d = new Date();
         return day() + ' ' + [d.getHours(), d.getMinutes(), d.getSeconds()].map(pad).join(':');
     }
+    const purposes = {
+        'low-altitude': '核对园区无人机巡检航迹的时间、飞行高度和速度，筛查异常定位点，生成巡检航线质量报告。',
+        embodied: '对齐机械臂位姿与装配视频，标注抓取、放置动作及执行结果，构建装配任务训练集。',
+        governance: '清洗并比对园区设备台账中的设备编号、设备类型、所属园区和运行状态。仅供内部治理分析，设备编号替换为匿名编码，移除联系人及电话。',
+        'quality-dataset': '整理园区设备运维手册和脱敏工单，标注故障现象、原因与处理步骤，构建运维问答模型的训练集和评测集。'
+    };
+    function applicationDefaults(line, record) {
+        const today = day();
+        const reusePeriod = record?.end >= today && record.end >= record.start;
+        // 仅为初始退回记录补全用途，不改写原审批内容或后续用户提交的用途。
+        const previousPurpose = record?.id === 'cloud-governance' ? '' : record?.purpose;
+        return {
+            phone: record?.phone || current.phone,
+            start: reusePeriod && record.start > today ? record.start : today,
+            end: reusePeriod ? record.end : day(180),
+            purpose: previousPurpose || purposes[line.id] || `使用${line.heroTitle}整理企业自有业务数据，核对缺失和重复记录，生成内部数据质量报告。`
+        };
+    }
+
     function seed() {
         function request(id, person, lineId, offset, time, purpose, status = 'pending', opinion = '') {
             return {
@@ -116,5 +135,5 @@
         window.addEventListener('portal-logout', update);
         window.addEventListener('pageshow', event => { if (event.persisted) update(); });
     }
-    window.ProductionLineAccess = { current, day, list, state, apply, review, entry, watch, published };
+    window.ProductionLineAccess = { current, day, applicationDefaults, list, state, apply, review, entry, watch, published };
 })();

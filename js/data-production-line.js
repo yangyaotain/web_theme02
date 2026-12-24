@@ -170,10 +170,10 @@
         dialog.dataset.line = selected.id;
         fields.lineName.value = selected.heroTitle;
         for (const name of ['company', 'code', 'applicant']) fields[name].value = access.current[name];
-        fields.phone.value = record?.phone || access.current.phone;
-        fields.purpose.value = record?.purpose || '';
-        fields.start.min = fields.start.value = fields.end.min = access.day();
-        if (record?.end >= access.day()) fields.end.value = record.end;
+        const defaults = access.applicationDefaults(selected, record);
+        for (const [name, value] of Object.entries(defaults)) fields[name].value = value;
+        fields.start.min = access.day();
+        fields.end.min = defaults.start;
         const reason = document.getElementById('lineRejectReason');
         reason.hidden = status !== 'rejected';
         reason.textContent = reason.hidden ? '' : '上次拒绝原因：' + record.opinion;
