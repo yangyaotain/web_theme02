@@ -143,6 +143,11 @@
     var storageNode = document.querySelector('[data-metadata-node="storage"]');
     var datasetNode = metadataView.querySelector('[data-metadata-node="datasets"]');
     var datasetBody = metadataView.querySelector('[data-dataset-body]');
+    var datasetPager = metadataView.querySelector('[data-dataset-pagination]');
+    var datasetSize = datasetPager.querySelector('[data-dataset-size]');
+    var datasetJump = datasetPager.querySelector('[data-dataset-jump]');
+    var datasetPage = 1;
+    var filteredDatasets = datasets;
     var servicePanel = document.querySelector('[data-metadata-panel="service"]');
     var nodeMenu = document.querySelector('[data-metadata-node-menu]');
     var fileBody = document.querySelector('[data-metadata-file-body]');
@@ -334,14 +339,34 @@
         setActiveTreeNode('service', id);
     }
 
-    function renderDatasets(keyword) {
+    function filterDatasets(keyword) {
         var all = !keyword || datasetNode.querySelector('.tree-label').textContent.includes(keyword);
-        var rows = datasets.filter(function (item) {
+        filteredDatasets = datasets.filter(function (item) {
             return all || item.name.toLowerCase().includes(keyword);
         });
-        datasetNode.hidden = !rows.length;
-        metadataView.querySelector('[data-dataset-count]').textContent = rows.length + ' 个';
-        datasetBody.innerHTML = rows.map(function (item) {
+        datasetNode.hidden = !filteredDatasets.length;
+        renderDatasets(1);
+    }
+
+    function renderDatasets(page) {
+        var total = filteredDatasets.length;
+        var size = Number(datasetSize.value);
+        var pages = Math.max(1, Math.ceil(total / size));
+        datasetPage = Math.max(1, Math.min(page, pages));
+        var start = (datasetPage - 1) * size;
+        metadataView.querySelector('[data-dataset-count]').textContent = total + ' 个';
+        datasetPager.querySelector('[data-dataset-total]').textContent = total;
+        datasetPager.querySelector('[data-dataset-prev]').disabled = datasetPage === 1;
+        datasetPager.querySelector('[data-dataset-next]').disabled = datasetPage === pages;
+        datasetJump.value = datasetPage;
+        datasetJump.disabled = pages === 1;
+        var buttons = '';
+        for (var i = 1; i <= pages; i++) {
+            var current = i === datasetPage ? ' class="current" aria-current="page"' : '';
+            buttons += '<button type="button" data-dataset-page="' + i + '"' + current + '>' + i + '</button>';
+        }
+        datasetPager.querySelector('[data-dataset-pages]').innerHTML = buttons;
+        datasetBody.innerHTML = filteredDatasets.slice(start, start + size).map(function (item) {
             var format = item.name.split('.').pop();
             return '<tr><td><span class="file-name-cell"><span class="material-symbols-rounded" aria-hidden="true">folder_zip</span>' +
                 '<span>' + escapeHTML(item.name) + '</span></span></td>' +
@@ -460,7 +485,7 @@
         if (keyword && '公共'.includes(keyword)) keyword = '';
         var storageMatched = !keyword || 'default-oss 对象存储'.indexOf(keyword) >= 0;
         storageNode.hidden = !storageMatched;
-        renderDatasets(keyword);
+        filterDatasets(keyword);
         renderServiceTree('服务平台api'.includes(keyword) ? '' : keyword);
         var apiGroup = document.querySelector('[data-metadata-group="api"]');
         apiGroup.hidden = Boolean(keyword) && !serviceTree.children.length && '服务平台api'.indexOf(keyword) < 0;
@@ -474,7 +499,7 @@
     }
 
     renderServiceTree('');
-    renderDatasets('');
+    renderDatasets(1);
     renderFiles();
 
     document.querySelectorAll('[data-metadata-group-toggle]').forEach(function (row) {
@@ -483,6 +508,26 @@
 
     storageNode.addEventListener('click', showStorage);
     datasetNode.addEventListener('click', function () { setActiveTreeNode('datasets'); });
+    datasetPager.addEventListener('click', function (event) {
+        var button = event.target.closest('button');
+        if (!button || button.disabled) return;
+        if (button.hasAttribute('data-dataset-prev')) renderDatasets(datasetPage - 1);
+        else if (button.hasAttribute('data-dataset-next')) renderDatasets(datasetPage + 1);
+        else if (button.hasAttribute('data-dataset-page')) renderDatasets(Number(button.dataset.datasetPage));
+    });
+    datasetSize.addEventListener('change', function () { renderDatasets(1); });
+    function jumpToDatasetPage() {
+        var value = datasetJump.value.trim();
+        if (/^\d+$/.test(value)) renderDatasets(Number(value));
+        else datasetJump.value = datasetPage;
+    }
+    datasetJump.addEventListener('change', jumpToDatasetPage);
+    datasetJump.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            jumpToDatasetPage();
+        }
+    });
     datasetBody.addEventListener('click', function (event) {
         var button = event.target.closest('[data-dataset-download]');
         if (!button) return;

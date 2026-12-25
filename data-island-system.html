@@ -1595,6 +1595,19 @@
                                     <tbody data-dataset-body></tbody>
                                 </table>
                             </div>
+                            <nav class="metadata-pagination" data-dataset-pagination aria-label="综合数据产线列表分页">
+                                <span>共 <strong data-dataset-total></strong> 条</span>
+                                <button type="button" data-dataset-prev aria-label="上一页"><span class="material-symbols-rounded" aria-hidden="true">chevron_left</span></button>
+                                <span data-dataset-pages></span>
+                                <button type="button" data-dataset-next aria-label="下一页"><span class="material-symbols-rounded" aria-hidden="true">chevron_right</span></button>
+                                <select data-dataset-size aria-label="每页条数">
+                                    <option value="3">3 条/页</option>
+                                    <option value="5">5 条/页</option>
+                                    <option value="10" selected>10 条/页</option>
+                                    <option value="20">20 条/页</option>
+                                </select>
+                                <label>前往 <input type="text" inputmode="numeric" data-dataset-jump aria-label="前往页码"> 页</label>
+                            </nav>
                         </div>
                     </section>
 

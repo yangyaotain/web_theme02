@@ -355,6 +355,12 @@
 .metadata-pagination button.current { border-color: var(--forest-green); color: #fff; background: var(--forest-green); }
 .metadata-pagination select { min-width: 104px; padding: 0 10px; }
 .metadata-pagination input { width: 32px; text-align: center; }
+[data-dataset-pagination] { flex-wrap: wrap; }
+[data-dataset-pagination] [data-dataset-pages] { display: contents; }
+[data-dataset-pagination] button { display: inline-flex; align-items: center; justify-content: center; padding-inline: 6px; }
+[data-dataset-pagination] button .material-symbols-rounded { font-size: 18px; }
+[data-dataset-pagination] button:disabled { opacity: .45; cursor: not-allowed; }
+[data-dataset-pagination] button:not(:disabled, .current):hover { color: var(--forest-green); border-color: currentColor; }
 
 .metadata-service-body { padding: 0 24px 36px; }
 .metadata-service-card {
